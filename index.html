@@ -1394,15 +1394,7 @@ function generateFloor(){
     }
   }
 
-  // 횃불: 아래가 통행 가능한 벽면
-  for(let y=1;y<H-1 && S.torches.length<26;y++){
-    for(let x=1;x<W-1;x++){
-      if(t[y*W+x]!==WALL) continue;
-      if(!walkableAt(S,x,y+1)) continue;
-      if(hash2(x,y)%6!==0) continue;
-      S.torches.push({x,y,ph:(hash2(x,y)%360)/57});
-    }
-  }
+  computeTorches();
 
   let unreachable=0;
   for(let i=0;i<W*H;i++){ const v=t[i]; if((v===FLOOR||v===DOOR) && dist[i]<0) unreachable++; }
@@ -1412,6 +1404,18 @@ function generateFloor(){
     carveCorridor(start, stairs);
     t[stairs.y*W+stairs.x]=STAIRS;
     S.gen.stairsReachable = bfsDist(start.x,start.y)[stairs.y*W+stairs.x] >= 0;
+  }
+}
+
+function computeTorches(){
+  S.torches = [];
+  for(let y=1;y<S.h-1 && S.torches.length<26;y++){
+    for(let x=1;x<S.w-1;x++){
+      if(S.t[y*S.w+x]!==WALL) continue;
+      if(!walkableAt(S,x,y+1)) continue;
+      if(hash2(x,y)%6!==0) continue;
+      S.torches.push({x,y,ph:(hash2(x,y)%360)/57});
+    }
   }
 }
 
@@ -2059,7 +2063,8 @@ function hydrate(d){
   st.start = d.start||{x:2,y:2};
   st.stairs = d.stairs||null;
   st.boss = !!d.boss;
-  st.torches = d.torches||[];
+  st.torches = d.torches || [];
+  if(!st.torches.length){ const keep=S; S=st; computeTorches(); S=keep; }
   st.p = d.p; st.p.inv = st.p.inv||[];
   st.monsters = (d.mons||[]).map(m=>{ if(m.flashT===undefined) m.flashT=-1e9; return m; });
   st.items = d.items||[]; st.props = d.props||[]; st.decor = d.decor||[];
