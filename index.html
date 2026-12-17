@@ -3,293 +3,286 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#100e0b">
+<meta name="theme-color" content="#0d0b09">
 <title>심연의 던전</title>
 <style>
   :root{
     color-scheme: light dark;
     --font-pix:'Galmuri11','Pretendard',-apple-system,BlinkMacSystemFont,sans-serif;
     --font-body:'Pretendard',-apple-system,BlinkMacSystemFont,sans-serif;
-    --bg:#e7dcc6; --bg2:#f3ebdb; --panel:#fbf4e6; --panel2:#eee3cc;
-    --ink:#241c14; --ink2:#6f5d47; --line:#cfc0a5; --line2:#e2d7c1;
-    --amber:#b96d18; --amber2:#e79a2e; --brass:#9c7736;
+    --bg:#e5d9c1; --bar:#f7f0df; --panel:#fdf8ec; --panel2:#eee2c9;
+    --ink:#241c14; --ink2:#6d5b45; --line:#cdbb9c; --line2:#dfd0b4;
+    --amber:#bf7a1d; --amber2:#eaa93a; --brass:#a6803c;
     --hp:#b23a2b; --hp2:#d9564a; --exp:#4f8a3a; --gold:#bd8a1c;
-    --m-floor:#ddd0b5; --m-floor2:#c9bb9d; --m-wall:#75695a; --m-wall2:#584e42; --m-wall-hi:#b59667;
-    --fog-seen:rgba(34,29,23,.56); --fog-unseen:rgba(13,10,7,.965);
-    --torch:rgba(200,130,40,.16); --vign:rgba(64,44,16,.2);
     --shadow:0 8px 22px rgba(70,50,25,.18);
+    --scrim:rgba(30,22,12,.55);
   }
   @media (prefers-color-scheme: dark){
     :root{
-      --bg:#100e0b; --bg2:#17140f; --panel:#1c1916; --panel2:#26221c;
-      --ink:#f3ead9; --ink2:#a8977f; --line:#332c24; --line2:#3d352c;
-      --amber:#e2962f; --amber2:#ffc267; --brass:#cfa14b;
+      --bg:#0d0b09; --bar:#161210; --panel:#1d1915; --panel2:#272119;
+      --ink:#f2e8d6; --ink2:#a8977f; --line:#342c23; --line2:#453a2d;
+      --amber:#e8a63c; --amber2:#ffc46a; --brass:#cfa14b;
       --hp:#c9483a; --hp2:#e4675a; --exp:#6fae4c; --gold:#e8b447;
-      --m-floor:#2f2922; --m-floor2:#3b342b; --m-wall:#584a3b; --m-wall2:#3a3229; --m-wall-hi:#a58a5c;
-      --fog-seen:rgba(5,5,7,.62); --fog-unseen:rgba(4,4,3,.965);
-      --torch:rgba(255,180,80,.10); --vign:rgba(0,0,0,.46);
-      --shadow:0 10px 26px rgba(0,0,0,.5);
+      --shadow:0 10px 26px rgba(0,0,0,.55);
+      --scrim:rgba(6,5,4,.66);
     }
   }
-  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
-  html,body{height:100%;}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
   body{
     margin:0;background:var(--bg);color:var(--ink);font-family:var(--font-body);
-    overflow:hidden;overscroll-behavior:none;
-    -webkit-user-select:none;user-select:none;
+    overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none;
   }
   #app{
-    display:flex;flex-direction:column;
-    height:100vh;height:100dvh;
-    padding-top:env(safe-area-inset-top);
-    max-width:1200px;margin:0 auto;position:relative;
+    display:flex;flex-direction:column;height:100vh;height:100dvh;
+    padding-top:env(safe-area-inset-top);max-width:1440px;margin:0 auto;position:relative;
   }
 
-  /* ---------- HUD ---------- */
+  /* ---------------- HUD ---------------- */
   #hud{
-    flex:0 0 auto;padding:7px 10px 5px;display:flex;flex-direction:column;gap:4px;
-    background:linear-gradient(180deg,var(--panel) 0%,var(--bg) 100%);
+    flex:0 0 auto;padding:6px 9px 5px;display:flex;flex-direction:column;gap:3px;
+    background:linear-gradient(180deg,var(--bar) 0%,var(--bg) 100%);
     border-bottom:1px solid var(--line);
-    font-family:var(--font-pix);
   }
-  .hud-top{display:flex;align-items:center;gap:8px;min-width:0;}
+  .hrow{display:flex;align-items:center;gap:7px;min-width:0}
   .floor{
-    flex:0 0 auto;font-size:15px;font-weight:700;letter-spacing:.5px;
-    color:#1a1208;background:linear-gradient(180deg,var(--amber2),var(--amber));
-    border:1px solid rgba(0,0,0,.25);border-radius:6px;padding:3px 7px;
-    text-shadow:0 1px 0 rgba(255,255,255,.25);box-shadow:inset 0 1px 0 rgba(255,255,255,.35);
+    flex:0 0 auto;font-family:var(--font-pix);font-size:14px;font-weight:700;letter-spacing:.5px;
+    color:#2a1a06;background:linear-gradient(180deg,var(--amber2),var(--amber));
+    border-radius:5px;padding:2px 6px;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 1px 2px rgba(0,0,0,.28);
   }
-  .bars{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:3px;}
-  .bar{
-    position:relative;height:15px;border-radius:4px;overflow:hidden;
-    background:var(--panel2);border:1px solid var(--line);
-  }
-  .bar i{position:absolute;left:0;top:0;bottom:0;width:100%;display:block;transition:width .18s ease;}
-  .bar.hp i{background:linear-gradient(180deg,var(--hp2),var(--hp));}
-  .bar.exp{height:10px;}
-  .bar.exp i{background:linear-gradient(180deg,#8bc063,var(--exp));}
+  .bars{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:3px}
+  .bar{position:relative;height:14px;border-radius:3px;overflow:hidden;background:var(--panel2);border:1px solid var(--line)}
+  .bar i{position:absolute;left:0;top:0;bottom:0;width:100%;display:block;transition:width .16s ease}
+  .bar.hp i{background:linear-gradient(180deg,var(--hp2),var(--hp))}
+  .bar.exp{height:6px}
+  .bar.exp i{background:linear-gradient(180deg,#9bd06d,var(--exp))}
   .bar span{
     position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
-    font-size:10px;letter-spacing:.3px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.8);
-    font-family:var(--font-pix);
+    font-family:var(--font-pix);font-size:10px;letter-spacing:.3px;color:#fff;
+    text-shadow:0 1px 2px rgba(0,0,0,.85);
   }
-  .bar.exp span{font-size:9px;}
-  .iconbtn{
-    flex:0 0 auto;width:30px;height:30px;border-radius:8px;border:1px solid var(--line);
-    background:var(--panel2);color:var(--ink);font-size:13px;line-height:1;
-    display:flex;align-items:center;justify-content:center;font-family:var(--font-body);
+  .lv{flex:0 0 auto;font-family:var(--font-pix);font-size:11px;color:var(--amber);min-width:36px;text-align:center}
+  .ibtn{
+    flex:0 0 auto;width:28px;height:28px;border-radius:7px;border:1px solid var(--line);
+    background:var(--panel2);color:var(--ink);font-size:12px;line-height:1;
+    display:flex;align-items:center;justify-content:center;font-family:var(--font-body);padding:0;
   }
-  .iconbtn:active{transform:translateY(1px);background:var(--panel);}
-  .hud-sub{display:flex;align-items:center;gap:10px;font-size:11px;color:var(--ink2);}
-  .hud-sub b{font-weight:400;color:var(--amber);margin-right:2px;}
-  .hud-sub .st{display:inline-flex;align-items:center;font-family:var(--font-pix);}
-  .hud-sub .st span{color:var(--ink);}
-  .hud-sub .turn{margin-left:auto;color:var(--ink2);opacity:.75;}
+  .ibtn:active{transform:translateY(1px);background:var(--panel)}
+  .sub{font-family:var(--font-pix);font-size:10.5px;color:var(--ink2);gap:10px;padding-left:1px}
+  .sub b{font-weight:400;color:var(--amber);margin-right:2px}
+  .sub i{font-style:normal;color:var(--ink)}
+  .sub .turn{margin-left:auto;opacity:.8}
 
-  /* ---------- main ---------- */
-  main{flex:1 1 auto;min-height:0;display:flex;position:relative;background:var(--bg2);}
-  #stage{flex:1 1 auto;min-width:0;min-height:0;position:relative;overflow:hidden;touch-action:none;background:var(--bg2);}
-  #cv{position:absolute;left:0;top:0;display:block;}
-  #app.title-mode #hud, #app.title-mode footer{display:none;}
+  /* ---------------- map ---------------- */
+  main{flex:1 1 auto;min-height:0;display:flex;position:relative;background:#07060a}
+  #stage{flex:1 1 auto;min-width:0;min-height:0;position:relative;overflow:hidden;touch-action:none;background:#07060a}
+  #cv{position:absolute;left:0;top:0;display:block}
+  #app.title-mode #hud,#app.title-mode footer{display:none}
   #stage.hit::after{
-    content:'';position:absolute;inset:0;pointer-events:none;
-    box-shadow:inset 0 0 0 3px rgba(210,60,45,.75), inset 0 0 40px rgba(180,40,30,.45);
-    animation:hitpulse .28s ease-out;
+    content:'';position:absolute;inset:0;pointer-events:none;z-index:5;
+    box-shadow:inset 0 0 0 3px rgba(220,60,45,.8),inset 0 0 46px rgba(180,40,30,.5);
+    animation:hitpulse .3s ease-out;
   }
   @keyframes hitpulse{from{opacity:1}to{opacity:0}}
 
-  /* toast on stairs */
   #stageHint{
-    position:absolute;left:50%;top:8px;transform:translateX(-50%);
-    font-family:var(--font-pix);font-size:11px;color:#1a1208;
+    position:absolute;left:50%;top:8px;transform:translateX(-50%);z-index:4;
+    font-family:var(--font-pix);font-size:11px;color:#2a1a06;
     background:linear-gradient(180deg,var(--amber2),var(--amber));
-    padding:3px 9px;border-radius:999px;box-shadow:var(--shadow);
+    padding:3px 10px;border-radius:999px;box-shadow:0 3px 10px rgba(0,0,0,.45);
     opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap;
   }
-  #stageHint.on{opacity:1;}
+  #stageHint.on{opacity:1}
+  #coach{
+    position:absolute;left:50%;bottom:calc(10px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:4;
+    width:min(300px,88%);padding:9px 12px;border-radius:11px;text-align:center;
+    background:rgba(14,11,8,.86);border:1px solid rgba(200,150,70,.45);
+    color:#f4e9d4;font-size:12px;line-height:1.6;box-shadow:0 10px 26px rgba(0,0,0,.5);
+    opacity:0;transition:opacity .35s;pointer-events:none;
+  }
+  #coach.on{opacity:1}
+  #coach b{color:#ffc46a}
+  #toast{
+    position:absolute;left:50%;bottom:12px;transform:translateX(-50%);z-index:4;
+    font-family:var(--font-pix);font-size:11.5px;color:#f6ecd8;background:rgba(16,12,8,.88);
+    border:1px solid rgba(210,160,80,.42);padding:5px 12px;border-radius:999px;
+    opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap;
+    max-width:88%;overflow:hidden;text-overflow:ellipsis;
+  }
+  #toast.on{opacity:1}
 
-  /* ---------- side (wide) ---------- */
-  #side{display:none;flex-direction:column;gap:8px;padding:8px;border-left:1px solid var(--line);min-height:0;background:var(--bg);}
-  .side-card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 9px;min-height:0;}
-  .side-card.grow{flex:1 1 auto;display:flex;flex-direction:column;overflow:hidden;}
-  .side-h{font-family:var(--font-pix);font-size:12px;color:var(--amber);letter-spacing:.5px;margin-bottom:6px;}
+  /* ---------------- side panel (wide) ---------------- */
+  #side{display:none;flex-direction:column;gap:8px;padding:9px;border-left:1px solid var(--line);min-height:0;background:var(--bar)}
+  .side-card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 9px;min-height:0}
+  .side-card.grow{flex:1 1 auto;display:flex;flex-direction:column;overflow:hidden}
+  .side-h{font-family:var(--font-pix);font-size:11.5px;color:var(--amber);letter-spacing:.5px;margin-bottom:6px}
 
-  /* ---------- footer ---------- */
+  /* ---------------- footer ---------------- */
   footer{
-    flex:0 0 auto;display:flex;flex-direction:column;gap:5px;
-    padding:5px 10px calc(7px + env(safe-area-inset-bottom));
-    background:linear-gradient(180deg,rgba(0,0,0,0),var(--bg) 40%);border-top:1px solid var(--line);
+    flex:0 0 auto;display:flex;flex-direction:column;
+    padding:4px 9px calc(6px + env(safe-area-inset-bottom));
+    background:linear-gradient(0deg,var(--bg) 62%,rgba(0,0,0,0));border-top:1px solid var(--line);
   }
-  #log{
-    height:34px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;
-    font-size:11.5px;line-height:1.42;padding:0 2px;
-  }
-  .lg{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink2);}
-  .lg.hit{color:var(--hp2);}
-  .lg.warn{color:#c9721f;}
-  .lg.good{color:var(--exp);}
-  .lg.loot{color:var(--gold);}
-  .lg.boss{color:#c0392b;font-weight:700;}
-  .lg.dim{color:var(--ink2);opacity:.75;}
+  #log{height:30px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;font-size:11px;line-height:1.36;padding:0 2px}
+  .lg{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink2)}
+  .lg.hit{color:#e4675a}
+  .lg.warn{color:#d3852a}
+  .lg.good{color:#7dbb52}
+  .lg.loot{color:var(--gold)}
+  .lg.info{color:var(--ink)}
+  .lg.boss{color:#e0533f;font-weight:700}
+  .lg.dim{color:var(--ink2);opacity:.8}
 
-  #controls{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;}
-  .quick{display:flex;flex-direction:column;gap:7px;flex:0 0 auto;}
+  #controls{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:3px}
+  .qgroup{display:flex;gap:7px}
   .qbtn{
-    width:74px;height:46px;border-radius:12px;border:1px solid var(--line);
+    width:52px;height:52px;border-radius:13px;border:1px solid var(--line);
     background:linear-gradient(180deg,var(--panel),var(--panel2));color:var(--ink);
-    font-family:var(--font-body);font-size:12px;font-weight:700;line-height:1.1;
-    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
-    box-shadow:0 2px 0 rgba(0,0,0,.12);position:relative;
+    font-family:var(--font-body);font-size:10.5px;font-weight:700;line-height:1.1;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+    box-shadow:0 2px 0 rgba(0,0,0,.14);position:relative;padding:0;
   }
-  .qbtn .em{font-size:16px;line-height:1;}
-  .qbtn:active{transform:translateY(1px);box-shadow:none;border-color:var(--amber);}
-  .qbtn:disabled{opacity:.42;}
+  .qbtn .em{font-size:17px;line-height:1}
+  .qbtn:active{transform:translateY(1px);box-shadow:none;border-color:var(--amber)}
+  .qbtn:disabled{opacity:.42}
   .qbtn .badge{
-    position:absolute;top:-5px;right:-4px;min-width:18px;height:18px;border-radius:9px;
-    background:var(--amber);color:#1a1208;font-family:var(--font-pix);font-size:10px;
+    position:absolute;top:-5px;right:-5px;min-width:18px;height:18px;border-radius:9px;
+    background:var(--amber);color:#231505;font-family:var(--font-pix);font-size:10px;
     display:flex;align-items:center;justify-content:center;padding:0 4px;
-    box-shadow:0 1px 3px rgba(0,0,0,.3);
+    box-shadow:0 1px 3px rgba(0,0,0,.35);
   }
-
-  .dpad{
-    display:grid;grid-template-columns:repeat(3,46px);grid-template-rows:repeat(3,42px);
-    gap:5px;flex:0 0 auto;
-  }
+  .dpad{display:grid;grid-template-columns:repeat(3,30px);grid-template-rows:repeat(3,27px);gap:4px;flex:0 0 auto}
   .dpad button{
-    border-radius:11px;border:1px solid var(--line);color:var(--ink);
+    border-radius:8px;border:1px solid var(--line);color:var(--ink);
     background:linear-gradient(180deg,var(--panel),var(--panel2));
-    font-size:16px;display:flex;align-items:center;justify-content:center;
-    box-shadow:0 2px 0 rgba(0,0,0,.12);font-family:var(--font-body);
+    font-size:12px;display:flex;align-items:center;justify-content:center;padding:0;
+    box-shadow:0 2px 0 rgba(0,0,0,.14);font-family:var(--font-body);
   }
-  .dpad button:active{transform:translateY(1px);box-shadow:none;border-color:var(--amber2);background:var(--panel2);}
-  .dpad .up{grid-area:1/2;} .dpad .left{grid-area:2/1;} .dpad .mid{grid-area:2/2;}
-  .dpad .right{grid-area:2/3;} .dpad .down{grid-area:3/2;}
-  .dpad .mid{font-family:var(--font-pix);font-size:11px;line-height:1.05;flex-direction:column;gap:1px;}
-  .dpad .mid.on{background:linear-gradient(180deg,var(--amber2),var(--amber));border-color:rgba(0,0,0,.3);color:#1a1208;}
+  .dpad button:active{transform:translateY(1px);box-shadow:none;border-color:var(--amber2);background:var(--panel2)}
+  .dpad .up{grid-area:1/2} .dpad .left{grid-area:2/1} .dpad .mid{grid-area:2/2}
+  .dpad .right{grid-area:2/3} .dpad .down{grid-area:3/2}
+  .dpad .mid{font-family:var(--font-pix);font-size:9px;line-height:1.05;flex-direction:column;gap:1px}
+  .dpad .mid.on{background:linear-gradient(180deg,var(--amber2),var(--amber));border-color:rgba(0,0,0,.3);color:#231505}
 
-  /* ---------- overlays ---------- */
+  /* ---------------- overlays ---------------- */
   .overlay{
-    position:absolute;inset:0;z-index:20;display:none;
-    align-items:center;justify-content:center;padding:18px;
-    background:rgba(12,9,6,.62);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);
+    position:absolute;inset:0;z-index:20;display:none;align-items:center;justify-content:center;padding:16px;
+    background:var(--scrim);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);
   }
-  .overlay.on{display:flex;}
+  .overlay.on{display:flex}
   .card{
-    width:100%;max-width:380px;max-height:100%;overflow:auto;
+    width:100%;max-width:372px;max-height:100%;overflow:auto;
     background:
-      radial-gradient(120% 80% at 50% -20%, var(--torch), transparent 70%),
-      linear-gradient(180deg,var(--panel),var(--bg2));
-    border:1px solid var(--brass);border-radius:16px;padding:20px 18px;
+      radial-gradient(120% 70% at 50% -14%, rgba(210,140,50,.16), transparent 70%),
+      linear-gradient(180deg,var(--panel),var(--bg));
+    border:1px solid var(--brass);border-radius:16px;padding:18px 16px;
     box-shadow:var(--shadow);text-align:center;
   }
-  .card h1{
-    font-family:var(--font-pix);font-size:23px;margin:0 0 4px;letter-spacing:1px;
-    color:var(--amber);text-shadow:0 2px 0 rgba(0,0,0,.25);
-  }
-  .card .sub{font-size:12px;color:var(--ink2);margin-bottom:14px;letter-spacing:1px;}
-  .card .spr{font-size:34px;line-height:1;margin-bottom:6px;}
+  .card h1{font-family:var(--font-pix);font-size:23px;margin:0 0 3px;letter-spacing:1px;color:var(--amber);text-shadow:0 2px 0 rgba(0,0,0,.22)}
+  .card .sub2{font-size:11.5px;color:var(--ink2);margin-bottom:12px;letter-spacing:1px}
+  #titleArt{display:block;width:100%;height:76px;margin:2px 0 10px;border-radius:10px;
+    background:radial-gradient(120% 100% at 50% 30%,#241b12,#0a0806 78%);border:1px solid var(--line)}
   .rec{
-    font-family:var(--font-pix);font-size:11.5px;color:var(--ink2);
+    font-family:var(--font-pix);font-size:11px;color:var(--ink2);
     border-top:1px dashed var(--line);border-bottom:1px dashed var(--line);
-    padding:8px 0;margin:10px 0 14px;line-height:1.7;
+    padding:7px 0;margin:8px 0 12px;line-height:1.7;
   }
-  .card p{font-size:12.5px;line-height:1.65;color:var(--ink2);margin:6px 0;}
+  .card p{font-size:12px;line-height:1.6;color:var(--ink2);margin:5px 0}
   .bigbtn{
-    width:100%;padding:13px;margin-top:8px;border-radius:12px;border:1px solid rgba(0,0,0,.25);
-    background:linear-gradient(180deg,var(--amber2),var(--amber));color:#1a1208;
+    width:100%;padding:13px;margin-top:7px;border-radius:12px;border:1px solid rgba(0,0,0,.28);
+    background:linear-gradient(180deg,var(--amber2),var(--amber));color:#231505;
     font-family:var(--font-body);font-size:15px;font-weight:800;letter-spacing:.3px;
-    box-shadow:0 3px 0 rgba(0,0,0,.2);
+    box-shadow:0 3px 0 rgba(0,0,0,.22);
   }
-  .bigbtn:active{transform:translateY(2px);box-shadow:none;}
-  .bigbtn.ghost{
-    background:transparent;color:var(--ink);border:1px solid var(--line);box-shadow:none;
-    font-weight:700;font-size:13.5px;padding:11px;
-  }
+  .bigbtn:active{transform:translateY(2px);box-shadow:none}
+  .bigbtn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);box-shadow:none;font-weight:700;font-size:13px;padding:11px}
 
-  /* sheet */
-  .sheet{align-items:flex-end;padding:0;background:rgba(12,9,6,.5);}
+  .sheet{align-items:flex-end;padding:0}
   .sheet-panel{
-    width:100%;max-width:480px;max-height:78%;overflow:auto;
-    background:linear-gradient(180deg,var(--panel),var(--bg2));
-    border:1px solid var(--brass);border-bottom:none;
-    border-radius:16px 16px 0 0;padding:14px 14px calc(16px + env(safe-area-inset-bottom));
-    box-shadow:0 -8px 30px rgba(0,0,0,.35);
+    width:100%;max-width:480px;max-height:80%;overflow:auto;
+    background:linear-gradient(180deg,var(--panel),var(--bg));
+    border:1px solid var(--brass);border-bottom:none;border-radius:16px 16px 0 0;
+    padding:13px 13px calc(14px + env(safe-area-inset-bottom));
+    box-shadow:0 -8px 30px rgba(0,0,0,.4);
   }
-  .sheet-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
-  .sheet-head b{font-family:var(--font-pix);font-size:15px;color:var(--amber);letter-spacing:.5px;}
-  .closebtn{
-    border:1px solid var(--line);background:var(--panel2);color:var(--ink);
-    border-radius:8px;padding:5px 11px;font-size:12px;font-weight:700;font-family:var(--font-body);
-  }
-  .tip{font-size:11px;color:var(--ink2);margin-top:10px;text-align:center;line-height:1.5;}
+  .sheet-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+  .sheet-head b{font-family:var(--font-pix);font-size:15px;color:var(--amber);letter-spacing:.5px}
+  .closebtn{border:1px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:8px;padding:5px 11px;font-size:12px;font-weight:700;font-family:var(--font-body)}
+  .tip{font-size:11px;color:var(--ink2);margin-top:9px;text-align:center;line-height:1.5}
 
-  .inv-sec{
-    font-family:var(--font-pix);font-size:11px;color:var(--ink2);letter-spacing:.6px;
-    margin:10px 2px 5px;
-  }
+  .inv-sec{font-family:var(--font-pix);font-size:10.5px;color:var(--ink2);letter-spacing:.6px;margin:9px 2px 5px}
   .inv-row{
     display:flex;align-items:center;gap:9px;width:100%;text-align:left;
-    padding:9px 10px;margin-bottom:5px;border-radius:9px;
+    padding:8px 10px;margin-bottom:5px;border-radius:9px;
     border:1px solid var(--line2);background:var(--panel2);color:var(--ink);
     font-family:var(--font-body);font-size:13px;
   }
-  .inv-row:active{border-color:var(--amber);}
-  .inv-row .ic{width:18px;height:18px;flex:0 0 18px;display:flex;align-items:center;justify-content:center;font-size:14px;color:var(--ink2);}
-  .inv-row .ic canvas{display:block;}
-  .inv-row .nm{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-  .inv-row .st{flex:0 0 auto;font-size:11px;color:var(--amber);font-family:var(--font-pix);}
-  .inv-row.eqon{background:transparent;border-style:dashed;opacity:.95;cursor:default;}
-  .inv-row.eqon .st{color:var(--ink2);}
-  .inv-empty{font-size:12px;color:var(--ink2);padding:8px 2px;}
+  .inv-row:active{border-color:var(--amber)}
+  .inv-row .ic{width:20px;height:20px;flex:0 0 20px;display:flex;align-items:center;justify-content:center}
+  .inv-row .ic canvas{display:block;image-rendering:pixelated}
+  .inv-row .nm{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .inv-row .st{flex:0 0 auto;font-size:11px;color:var(--amber);font-family:var(--font-pix)}
+  .inv-row.eqon{background:transparent;border-style:dashed}
+  .inv-row.eqon .st{color:var(--ink2)}
+  .inv-empty{font-size:12px;color:var(--ink2);padding:6px 2px}
 
-  .log-list{overflow:auto;font-size:12px;line-height:1.55;flex:1 1 auto;min-height:0;}
-  .log-list .lg{white-space:normal;text-overflow:clip;margin-bottom:2px;}
+  .log-list{overflow:auto;font-size:11.5px;line-height:1.55;flex:1 1 auto;min-height:0}
+  .log-list .lg{white-space:normal;text-overflow:clip;margin-bottom:2px}
 
-  .help h3{font-family:var(--font-pix);font-size:13px;color:var(--amber);margin:14px 0 6px;text-align:left;}
-  .help table{width:100%;border-collapse:collapse;font-size:12px;}
-  .help td{padding:3px 0;text-align:left;color:var(--ink2);vertical-align:top;}
-  .help td:first-child{width:96px;color:var(--ink);font-weight:600;}
-  .help .keys{font-family:var(--font-pix);font-size:11px;color:var(--ink);}
+  .help h3{font-family:var(--font-pix);font-size:12.5px;color:var(--amber);margin:13px 0 5px;text-align:left}
+  .help table{width:100%;border-collapse:collapse;font-size:12px}
+  .help td{padding:3px 0;text-align:left;color:var(--ink2);vertical-align:top}
+  .help td:first-child{width:92px;color:var(--ink);font-weight:600}
 
   @media (min-width:900px){
-    main{display:grid;grid-template-columns:minmax(0,1fr) 320px;}
-    #side{display:flex;}
-    #log{display:none;}
-    #controls{justify-content:center;gap:26px;}
-    footer{background:var(--bg);}
-    .overlay{padding:24px;}
-    .card{max-width:420px;}
+    main{display:grid;grid-template-columns:minmax(0,1fr) 300px}
+    #side{display:flex}
+    #log{display:none}
+    #controls{justify-content:center;gap:24px}
+    footer{background:var(--bar)}
+    .qbtn{width:58px;height:56px;font-size:11px}
+    .dpad{grid-template-columns:repeat(3,34px);grid-template-rows:repeat(3,30px)}
+    .overlay{padding:22px}
+    .card{max-width:410px}
+    #titleArt{height:92px}
   }
   @media (max-width:359px){
-    .dpad{grid-template-columns:repeat(3,40px);grid-template-rows:repeat(3,38px);}
-    .qbtn{width:64px;}
-    #log{height:30px;font-size:10.5px;}
+    .dpad{grid-template-columns:repeat(3,27px);grid-template-rows:repeat(3,25px);gap:3px}
+    .qbtn{width:46px;height:46px}
+    .sub{font-size:9.5px;gap:7px}
   }
 </style>
 </head>
 <body>
 <div id="app">
   <header id="hud">
-    <div class="hud-top">
+    <div class="hrow">
       <div class="floor" id="hudFloor">B1F</div>
       <div class="bars">
-        <div class="bar hp"><i id="hpFill"></i><span id="hpTxt">34 / 34</span></div>
-        <div class="bar exp"><i id="expFill"></i><span id="expTxt">Lv 1</span></div>
+        <div class="bar hp"><i id="hpFill"></i><span id="hpTxt">38 / 38</span></div>
+        <div class="bar exp"><i id="expFill"></i></div>
       </div>
-      <button class="iconbtn" id="btnSound" aria-label="소리">🔊</button>
-      <button class="iconbtn" id="btnHelp" aria-label="도움말">?</button>
+      <div class="lv" id="expTxt">Lv 1</div>
+      <button class="ibtn" id="btnSound" aria-label="소리">🔊</button>
+      <button class="ibtn" id="btnHelp" aria-label="도움말">?</button>
     </div>
-    <div class="hud-sub">
-      <span class="st"><b>⚔</b><span id="hudAtk">5</span></span>
-      <span class="st"><b>🛡</b><span id="hudDef">1</span></span>
-      <span class="st"><b>🪙</b><span id="hudGold">0</span></span>
-      <span class="st"><b>☠</b><span id="hudKills">0</span></span>
+    <div class="hrow sub">
+      <span><b>⚔</b><i id="hudAtk">8</i></span>
+      <span><b>🛡</b><i id="hudDef">1</i></span>
+      <span><b>🪙</b><i id="hudGold">0</i></span>
+      <span><b>☠</b><i id="hudKills">0</i></span>
       <span class="turn" id="hudTurn">턴 0</span>
     </div>
   </header>
 
   <main>
-    <div id="stage"><canvas id="cv"></canvas><div id="stageHint">계단이 있다 · 가운데 버튼으로 내려간다</div></div>
+    <div id="stage">
+      <canvas id="cv"></canvas>
+      <div id="stageHint">계단이 있다 · 아래 버튼으로 내려간다</div>
+      <div id="coach"><b>바닥을 탭</b>하면 걸어가고, <b>적을 탭</b>하면 공격합니다.</div>
+      <div id="toast"></div>
+    </div>
     <aside id="side">
       <div class="side-card">
         <div class="side-h">장비 · 소지품</div>
@@ -301,45 +294,39 @@
       </div>
     </aside>
 
-    <!-- title -->
     <div class="overlay on" id="ovTitle">
       <div class="card">
-        <div class="spr">🗡️</div>
         <h1>심연의 던전</h1>
-        <div class="sub">턴제 던전 로그라이크</div>
+        <div class="sub2">턴제 던전 로그라이크</div>
+        <canvas id="titleArt" width="640" height="152"></canvas>
         <div class="rec" id="titleRec">기록 없음</div>
         <button class="bigbtn" id="btnContinue" style="display:none">이어서 계속하기</button>
         <button class="bigbtn ghost" id="btnNew">새 게임</button>
         <button class="bigbtn ghost" id="btnHelp2">조작법 · 규칙</button>
-        <p style="margin-top:12px;font-size:11px">계단을 찾아 B10F의 던전 군주를 쓰러뜨리면 클리어.</p>
+        <p style="margin-top:10px">계단을 찾아 B10F의 던전 군주를 쓰러뜨리면 클리어.</p>
       </div>
     </div>
 
-    <!-- death -->
     <div class="overlay" id="ovDead">
       <div class="card">
-        <div class="spr">☠️</div>
-        <h1 style="color:var(--hp2)">쓰러졌다</h1>
-        <div class="sub" id="deadSub">B1F · Lv 1</div>
+        <h1 style="color:#e4675a">쓰러졌다</h1>
+        <div class="sub2" id="deadSub">B1F · Lv 1</div>
         <div class="rec" id="deadRec"></div>
         <button class="bigbtn" id="btnRetry">다시 도전</button>
         <button class="bigbtn ghost" id="btnToTitle">처음 화면으로</button>
       </div>
     </div>
 
-    <!-- win -->
     <div class="overlay" id="ovWin">
       <div class="card">
-        <div class="spr">👑</div>
         <h1 style="color:var(--amber2)">던전 군주 처치!</h1>
-        <div class="sub" id="winSub">B10F</div>
+        <div class="sub2" id="winSub">B10F</div>
         <div class="rec" id="winRec"></div>
         <button class="bigbtn" id="btnDeeper">심연으로 더 내려가기</button>
         <button class="bigbtn ghost" id="btnFinish">여기서 마치기</button>
       </div>
     </div>
 
-    <!-- bag -->
     <div class="overlay sheet" id="sheetBag">
       <div class="sheet-panel">
         <div class="sheet-head"><b>가방</b><button class="closebtn" data-close>닫기</button></div>
@@ -348,21 +335,23 @@
       </div>
     </div>
 
-    <!-- help -->
     <div class="overlay sheet" id="sheetHelp">
       <div class="sheet-panel help">
         <div class="sheet-head"><b>조작법 · 규칙</b><button class="closebtn" data-close>닫기</button></div>
         <h3>조작</h3>
         <table>
-          <tr><td>이동</td><td>하단 방향 패드 · 맵 위 스와이프 · 방향키/WASD</td></tr>
-          <tr><td>대기</td><td>패드 가운데 · Space</td></tr>
+          <tr><td>이동</td><td>맵에서 가고 싶은 칸을 탭하면 최단 경로로 걸어갑니다(지나온 곳·보이는 곳).</td></tr>
+          <tr><td>공격</td><td>인접한 적을 탭하면 즉시 공격, 멀리 보이는 적을 탭하면 다가가 공격합니다.</td></tr>
+          <tr><td>방향</td><td>맵 위 스와이프 · 하단 방향 버튼 · 방향키/WASD</td></tr>
+          <tr><td>대기</td><td>가운데 버튼 · Space</td></tr>
           <tr><td>계단</td><td>계단 위에서 가운데 버튼(▼) · &gt; 키</td></tr>
-          <tr><td>가방</td><td>왼쪽 🎒 버튼 · I 키</td></tr>
-          <tr><td>빠른 물약</td><td>왼쪽 🧪 버튼</td></tr>
+          <tr><td>가방</td><td>🎒 버튼 · I 키</td></tr>
+          <tr><td>빠른 물약</td><td>🧪 버튼 · Q 키</td></tr>
         </table>
         <h3>규칙</h3>
         <table>
           <tr><td>턴제</td><td>내가 한 번 움직이면 몬스터도 한 번씩 움직입니다.</td></tr>
+          <tr><td>자동 이동</td><td>걸어가는 중 새 적을 발견하거나 피격되면 즉시 멈춥니다.</td></tr>
           <tr><td>시야</td><td>횃불 반경 안만 밝게 보이고, 지나온 곳은 어둡게 기억됩니다.</td></tr>
           <tr><td>성장</td><td>적을 쓰러뜨려 경험치를 얻으면 레벨업(최대 HP·공격력 상승).</td></tr>
           <tr><td>목표</td><td>층마다 계단(&gt;)을 찾아 내려가 B10F의 <b>던전 군주</b>를 처치하면 클리어. 이후 심연으로 계속 내려갈 수 있습니다.</td></tr>
@@ -385,16 +374,16 @@
   <footer>
     <div id="log"></div>
     <div id="controls">
-      <div class="quick">
+      <div class="qgroup">
         <button class="qbtn" id="btnBag" aria-label="가방"><span class="em">🎒</span>가방</button>
         <button class="qbtn" id="btnPotion" aria-label="물약 사용"><span class="em">🧪</span>물약<i class="badge" id="potionBadge">2</i></button>
       </div>
       <div class="dpad">
         <button class="up" data-dir="0,-1" aria-label="위">▲</button>
         <button class="left" data-dir="-1,0" aria-label="왼쪽">◀</button>
+        <button class="mid" id="btnMid">대기</button>
         <button class="right" data-dir="1,0" aria-label="오른쪽">▶</button>
         <button class="down" data-dir="0,1" aria-label="아래">▼</button>
-        <button class="mid" id="btnMid">대기</button>
       </div>
     </div>
   </footer>
@@ -405,73 +394,776 @@
 'use strict';
 
 /* =========================================================
-   상수 · 스프라이트
+   1. 픽셀 아트 · 팔레트
    ========================================================= */
 const MAP_W = 42, MAP_H = 30, FOV_R = 8;
 const WALL = 0, FLOOR = 1, DOOR = 2, STAIRS = 3;
-const KEY_SAVE = 'dungeon.save.v1', KEY_REC = 'dungeon.records.v1', KEY_SND = 'dungeon.sound.v1';
+const KEY_SAVE = 'dungeon.save.v1', KEY_REC = 'dungeon.records.v1',
+      KEY_SND = 'dungeon.sound.v1', KEY_TIP = 'dungeon.coach.v1';
+const STEP_MS = 78;
 
-const SPR = {
-  player: { pal:{a:'#8fb8da', b:'#2b3d4f', c:'#c8402c', o:'#141b22'}, px:[
-    '..ccc...','..aaa...','..aoa...','.aaaaa..','caaaaac.','c.aaa.c.','..a.a...','..b.b...']},
-  slime: { pal:{a:'#5fbf6a', b:'#a6e7a0', o:'#2f6b34'}, px:[
-    '........','..aaaa..','.aabbaa.','aaabbaaa','aaaaaaaa','.oooooo.','........','........']},
-  bat: { pal:{a:'#7a5aa8', b:'#b79ade'}, px:[
-    '........','a..aa..a','aaa..aaa','.aabbaa.','..abba..','..a..a..','........','........']},
-  goblin: { pal:{a:'#8cb43f', o:'#243014', b:'#d8534a'}, px:[
-    '..aaaa..','.aaaaaa.','.aoaaoa.','.aabbaa.','.aaaaaa.','a.aaaa.a','..a..a..','........']},
-  skeleton: { pal:{w:'#efe9d8', o:'#3a3833'}, px:[
-    '..wwww..','.wwwwww.','.woowow.','.wwwwww.','..w..w..','.wwwwww.','..w..w..','.w....w.']},
-  mage: { pal:{a:'#8b5cf6', o:'#f5e6a8', w:'#fff6b0'}, px:[
-    '...aa...','..aaaa..','.aaaaaa.','.aowwoa.','.aaaaaa.','aaaaaaaa','.a.aa.a.','..a..a..']},
-  orc: { pal:{a:'#a9613c', o:'#2a1710', b:'#f0e2c8'}, px:[
-    '.aaaaaa.','aaaaaaaa','.aoaaoa.','.aobboa.','..aaaa..','a.aaaa.a','..a..a..','..a..a..']},
-  boss: { pal:{a:'#c0392b', b:'#6b2b22', c:'#f0c24a', o:'#25060a'}, px:[
-    'c.cc.cc.','.aaaaaa.','.aoaaoa.','.aobboa.','aaaaaaaa','aabbbbaa','.a.aa.a.','.a....a.']},
-  potion: { pal:{b:'#cfe4f2', c:'#e5484d'}, px:[
-    '...bb...','...bb...','..bccb..','.bccccb.','.bccccb.','..bbbb..','........','........']},
-  scroll: { pal:{b:'#e8d8ab', a:'#8a6a3a'}, px:[
-    '........','..bbbb..','.bbbbbb.','.baaaab.','.baaaab.','.bbbbbb.','..bbbb..','........']},
-  sword: { pal:{c:'#dbe3ee', b:'#c9973f', d:'#8f6a24'}, px:[
-    '...cc...','...cc...','...cc...','...cc...','.bbbbbb.','...bb...','...bb...','...d....']},
-  armor: { pal:{b:'#94a3b8', c:'#d6e0ec'}, px:[
-    '.bbbbbb.','bccccccb','bcbbbbcb','bcbbbbcb','.bccccb.','..bbbb..','...bb...','........']},
-  chest: { pal:{b:'#8a5a2e', c:'#e2a93b'}, px:[
-    '........','.bbbbbb.','bccccccb','bbbbbbbb','bcbbbbcb','bccccccb','.bbbbbb.','........']},
-  trap: { pal:{a:'#c8d2de'}, px:[
-    '........','..a..a..','.aaa.aaa','.aaa.aaa','........','........','........','........']}
+/* 스프라이트 공용 팔레트 */
+const AP = {
+  '.':null,
+  'o':'#141019','O':'#221d28','d':'#2a2430','l':'#4a4350',
+  'M':'#e9f1fa','m':'#b6c3d2','n':'#79889b','N':'#48535f',
+  's':'#f5cdaa','S':'#d9a37b','x':'#a3744f',
+  'R':'#e05a44','r':'#a8302a','q':'#6d1a17',
+  'B':'#7cb0e0','b':'#3f6fa5','v':'#23405f',
+  'G':'#96d873','g':'#57993c','h':'#2e5c22',
+  'U':'#cda6f7','u':'#8b5cf6','V':'#5b34a8',
+  'k':'#f8f3e4','K':'#d5cbb0','j':'#948b71',
+  'Y':'#ffd75e','y':'#cb9a2c','i':'#8a6620',
+  'W':'#ab7440','w':'#6f4626','D':'#3f2716',
+  'z':'#ffffff','Z':'#fff2b0','c':'#7ad9e8','C':'#3d9ec4',
+  'F':'#ffeaa6','f':'#ffb13d','E':'#e0601c'
 };
 
+/* 아이템 등급별 색 치환 */
+const VP = {
+  bronze:{M:'#e8c98d',m:'#c79a4e',n:'#8a6a30',Y:'#ffd75e'},
+  silver:{M:'#f6fbff',m:'#cfe0f0',n:'#8fa6bd',Y:'#dfe9f5'},
+  rune:  {M:'#b7e5ff',m:'#6fb6e8',n:'#3b6f9e',Y:'#9ce7ff'},
+  fang:  {M:'#ffe3a8',m:'#e0a44a',n:'#8a5a18',Y:'#ffb13d'},
+  leather:{M:'#b98a55',m:'#8a5f34',n:'#573a1e',Y:'#c99a4e'},
+  chain: {M:'#cdd8e3',m:'#9aa8b6',n:'#65707d',Y:'#b9c6d4'},
+  mithril:{M:'#dcf2ff',m:'#a8d8ec',n:'#5f8fa8',Y:'#7ad9e8'},
+  dragon:{M:'#ffd0c4',m:'#e07a5f',n:'#8e3527',Y:'#ff9a6a'}
+};
+
+const SPR = {
+  player:{f:[[
+      '................',
+      '.....RRRR.......',
+      '....oMMMMo......',
+      '....oMzzMo....MM',
+      '....oMNNMo....MM',
+      '...ooMmmMoo...MM',
+      '.oMmoRRRRRRoMmMM',
+      '.oMYoRYYRRRoMmMM',
+      '.oMYoRYYRRRoMmMM',
+      '.oMmoRRRRRRoMYYY',
+      '..oo.oRRRRo.oMw.',
+      '....oRRRRRo...D.',
+      '....oNNoNo......',
+      '...ooNNoNNo.....',
+      '...odd..ddo.....',
+      '................'
+    ],
+    [
+      '................',
+      '.....RRRR.......',
+      '....oMMMMo......',
+      '....oMzzMo....MM',
+      '....oMNNMo....MM',
+      '...ooMmmMoo...MM',
+      '.oMmoRRRRRRoMmMM',
+      '.oMYoRYYRRRoMmMM',
+      '.oMYoRYYRRRoMmMM',
+      '.oMmoRRRRRRoMYYY',
+      '..oo.oRRRRo.oMw.',
+      '....oRRRRRo...D.',
+      '....oNNoNo......',
+      '...ooNNoNNo.....',
+      '....odd..do.....',
+      '................'
+    ]]},
+  slime:{f:[[
+      '................',
+      '................',
+      '................',
+      '................',
+      '......oooo......',
+      '....ooGGggoo....',
+      '...oGGGggggGo...',
+      '..oGzGGGGzGggo..',
+      '..oGkGGGGkGggo..',
+      '..oGGGGggggggo..',
+      '..oggggggggggo..',
+      '..ohgggggggho...',
+      '..oohggggghoo...',
+      '...oooooooo.....',
+      '................',
+      '................'
+    ],
+    [
+      '................',
+      '................',
+      '................',
+      '................',
+      '................',
+      '.....oooooo.....',
+      '...ooGGggggoo...',
+      '..oGzGGGGzGGGo..',
+      '.oGGkGGGGkGGGGo.',
+      '.oGGGGggggggGGo.',
+      '.oggggggggggggo.',
+      '.ohggggggggghho.',
+      '..ooooooooooooo.',
+      '................',
+      '................',
+      '................'
+    ]]},
+  bat:{f:[[
+      '................',
+      '................',
+      'v..............v',
+      'vv..oooooooo..vv',
+      'vbboUuuuuuuUobbv',
+      '.vbuuzzuuuzzubv.',
+      '..ouuuuuuuuuuo..',
+      '...ouuVuuVuuuo..',
+      '....ouuuuuuo....',
+      '.....ozzzo......',
+      '......oo........',
+      '................',
+      '................',
+      '................',
+      '................',
+      '................'
+    ],
+    [
+      '................',
+      '................',
+      '................',
+      '..v..oooooo..v..',
+      '.vvbouUuuUUobvv.',
+      'vbbuuzzuuuzzubbv',
+      'vbuuuuuuuuuuuubv',
+      '.ouuVuuuuuVuuuo.',
+      '..ouuuuuuuuuuo..',
+      '...ouzzzzzuo....',
+      '....oo..oo......',
+      '................',
+      '................',
+      '................',
+      '................',
+      '................'
+    ]]},
+  goblin:{f:[[
+      '................',
+      '..o..........o..',
+      '.oGo........oGo.',
+      '.oGGo...oo.GGo..',
+      '..oGGGGGGGGGo...',
+      '..oGzGGGGzGGo...',
+      '..oGGGGGGGGGo...',
+      '...oGkwwkGGo....',
+      '..oGGGGGGGGGo...',
+      '.oGoGGGGGGGoGo..',
+      '.o..oGGGGGo..o..',
+      '....oGGGGGo.....',
+      '....oGoGoGo.....',
+      '...ooGooGoo.....',
+      '...oDo..oDo.....',
+      '...ooo..ooo.....'
+    ]]},
+  skeleton:{f:[[
+      '................',
+      '.....oooo.......',
+      '....okkkko......',
+      '...okkkkkko.....',
+      '...okjkkjko.....',
+      '...okkkkkko.....',
+      '....okkkko......',
+      '.....okko.......',
+      '..ooooKKoooo....',
+      '..okkkkkkkko....',
+      '..oooooooooo....',
+      '..okkkkkkkko....',
+      '..oooooooooo....',
+      '....okkkko......',
+      '....oko.oko.....',
+      '...ooo...ooo....'
+    ]]},
+  orc:{f:[[
+      '................',
+      '....oooooo......',
+      '...oxxxxxxo.....',
+      '..oxsxxxxsxo....',
+      '..oxzxxxxzxo....',
+      '..oxxxxxxxxo....',
+      '..oxkxxxxkxo....',
+      '...oxkkkkxo.....',
+      '..oSxxxxxxxSo...',
+      '.oSSoGGGGoSSo...',
+      '.oSooGGGGooSo...',
+      '....oGGGGo......',
+      '....oGoGoGo.....',
+      '...ooGooGoo.....',
+      '...oDo..oDo.....',
+      '...ooo..ooo.....'
+    ]]},
+  mage:{f:[[
+      '................',
+      '......oooo......',
+      '.....oUUUUo.....',
+      '....oUuuuuUo....',
+      '....oUczcUo.....',
+      '....oUUUUUUo....',
+      '...oVVuuuuVVo...',
+      '..oVuuuVVuuuVo..',
+      '..oVuVVVVVVuVo..',
+      '.oVuuuVVVVuuuVo.',
+      '.oVVuuuuuuuVVo..',
+      '..oVVVVVVVVVVo..',
+      '...oVVVVVVVVo...',
+      '....oVVVVVVo....',
+      '....oVoVoVo.....',
+      '....ooo.ooo.....'
+    ],
+    [
+      '................',
+      '......oooo......',
+      '.....oUUUUo.....',
+      '....oUuuuuUo....',
+      '....oUczcUo.....',
+      '....oUUUUUUo....',
+      '...oVVuuuuVVo...',
+      '..oVuuuVVuuuVo..',
+      '..oVuVVVVVVuVo..',
+      '.oVuuuVVVVuuuVo.',
+      '.oVVuuuuuuuVVo..',
+      '..oVVVVVVVVVVo..',
+      '...oVVVVVVVVo...',
+      '....oVVVVVVo....',
+      '...oVoVoVo......',
+      '...ooo.ooo......'
+    ]]},
+  boss:{f:[[
+      '................',
+      '..Y..Y..Y..Y....',
+      '..YYYYYYYYYY....',
+      '...oooooooo.....',
+      '..oqqqqqqqqo....',
+      '..oqEzzzzEqo....',
+      '..oqqqqqqqqo....',
+      '.obqqkwwkqqbo...',
+      'obbbqqqqqqbbbo..',
+      'obbbqqqqqqbbbo..',
+      '.obbbqqqqbbbo...',
+      '..obbbbbbbbo....',
+      '...obbbbbbo.....',
+      '....oboobo......',
+      '...oDo..oDo.....',
+      '...ooo..ooo.....'
+    ],
+    [
+      '................',
+      '..Y..Y..Y..Y....',
+      '..YYYYYYYYYY....',
+      '...oooooooo.....',
+      '..oqqqqqqqqo....',
+      '..oqEzzzzEqo....',
+      '..oqqqqqqqqo....',
+      '.obqqkwwkqqbo...',
+      'obbbqqqqqqbbbo..',
+      'obbbqqqqqqbbbo..',
+      '.obbbqqqqbbbo...',
+      '..obbbbbbbbo....',
+      '...obbbbbbo.....',
+      '....oboobo......',
+      '....oDo.oDo.....',
+      '....ooo.ooo.....'
+    ]]},
+  potion:{f:[[
+      '................',
+      '......ooo.......',
+      '......owo.......',
+      '......owo.......',
+      '.....ooooo......',
+      '....oRRRRRo.....',
+      '...oRRzRRRRo....',
+      '...oRRzRRRRo....',
+      '...oRRRRRRRo....',
+      '...oRrRRrRRo....',
+      '...oRRRRRRRo....',
+      '....oRRRRRo.....',
+      '.....ooooo......',
+      '................',
+      '................',
+      '................'
+    ]]},
+  scrollFire:{f:[[
+      '................',
+      '................',
+      '....oooooo......',
+      '...oWWWWWWo.....',
+      '..oWkkkkkkWo....',
+      '..oWkkffkkWo....',
+      '..oWkfEfkKWo....',
+      '..oWkkffkkWo....',
+      '..oWkkkkkkWo....',
+      '...oWWWWWWo.....',
+      '....oooooo......',
+      '................',
+      '................',
+      '................',
+      '................',
+      '................'
+    ]]},
+  scrollBlink:{f:[[
+      '................',
+      '................',
+      '....oooooo......',
+      '...oWWWWWWo.....',
+      '..oWkkkkkkWo....',
+      '..oWkcCkkkWo....',
+      '..oWkCcCkkWo....',
+      '..oWkcCCkkWo....',
+      '..oWkkkkkkWo....',
+      '...oWWWWWWo.....',
+      '....oooooo......',
+      '................',
+      '................',
+      '................',
+      '................',
+      '................'
+    ]]},
+  sword:{f:[[
+      '................',
+      '.......oo.......',
+      '......oMMo......',
+      '......oMmo......',
+      '......oMmo......',
+      '......oMmo......',
+      '......oMmo......',
+      '......oMmo......',
+      '.....oYYYYo.....',
+      '......owo.......',
+      '......owo.......',
+      '......oyo.......',
+      '.......o........',
+      '................',
+      '................',
+      '................'
+    ]]},
+  armor:{f:[[
+      '................',
+      '...oo....oo.....',
+      '..oMMo..oMMo....',
+      '..oMmmooommMo...',
+      '..oMmmmmmmmmo...',
+      '..oMmmYYYYmmo...',
+      '..oMmmYYYYmmo...',
+      '..oMmmmmmmmmo...',
+      '...oMmmmmmmo....',
+      '...oMmmmmmmo....',
+      '....oMmmmmo.....',
+      '....ooooooo.....',
+      '................',
+      '................',
+      '................',
+      '................'
+    ]]},
+  chest:{f:[[
+      '................',
+      '................',
+      '...oooooooo.....',
+      '..oWWWWWWWWo....',
+      '..oWwWWWWwWo....',
+      '..oWWWWWWWWo....',
+      '..oooooooooo....',
+      '..oWwwwwwwWo....',
+      '..oWWWWWWWWo....',
+      '..oWwWWWWwWo....',
+      '..oWWWWWWWWo....',
+      '...oooooooo.....',
+      '................',
+      '................',
+      '................',
+      '................'
+    ],
+    [
+      '................',
+      '................',
+      '...oooooooo.....',
+      '..oWWWWWWWWo....',
+      '..oWwWWWWwWo....',
+      '..oWWWWWWWWo....',
+      '..oooooooooo....',
+      '..oYYYYYYYYo....',
+      '..oYyYYYYyYo....',
+      '..oYyyyyyyYo....',
+      '..oYyYYYYyYo....',
+      '...oooooooo.....',
+      '................',
+      '................',
+      '................',
+      '................'
+    ]]},
+  spike:{f:[[
+      '................',
+      '................',
+      '................',
+      '................',
+      '................',
+      '...o..o..o......',
+      '..oMo.oMo.oMo...',
+      '..oMo.oMo.oMo...',
+      '..oMo.oMo.oMo...',
+      '..oMo.oMo.oMo...',
+      '.ooMooMMooMoo...',
+      '.oMMMMMMMMMMo...',
+      '..oooooooooo....',
+      '................',
+      '................',
+      '................'
+    ],
+    [
+      '................',
+      '................',
+      '................',
+      '................',
+      '................',
+      '................',
+      '................',
+      '................',
+      '................',
+      '...o..o..o......',
+      '..oMo.oMo.oMo...',
+      '.ooMooMMooMoo...',
+      '.oMMMMMMMMMMo...',
+      '..oooooooooo....',
+      '................',
+      '................'
+    ]]},
+  torch:{f:[[
+      '................',
+      '................',
+      '.....oFFo.......',
+      '....oFffFo......',
+      '....offffo......',
+      '....oEfEEo......',
+      '.....oWWo.......',
+      '.....oWwo.......',
+      '....oWWwo.......',
+      '....oWwo........',
+      '.....oo.........',
+      '................',
+      '................',
+      '................',
+      '................',
+      '................'
+    ]]},
+  rubble:{f:[[
+      '................',
+      '................',
+      '................',
+      '................',
+      '................',
+      '................',
+      '................',
+      '................',
+      '................',
+      '................',
+      '................',
+      '................',
+      '....oo....oo....',
+      '...oMmo..oMmo...',
+      '...oooo..oooo...',
+      '................'
+    ]]},
+  bones:{f:[[
+      '................',
+      '................',
+      '................',
+      '................',
+      '................',
+      '................',
+      '................',
+      '................',
+      '................',
+      '................',
+      '................',
+      '...o......o.....',
+      '..oMo....oMo....',
+      '..oMoooooMo.....',
+      '...ooMMoo.......',
+      '................'
+    ]]},
+  mush:{f:[[
+      '................',
+      '................',
+      '................',
+      '................',
+      '................',
+      '................',
+      '................',
+      '................',
+      '................',
+      '................',
+      '.....oooo.......',
+      '....oRRRRo......',
+      '...oRkRRkRo.....',
+      '....oKKKKo......',
+      '.....oKKo.......',
+      '.....oooo.......'
+    ]]}
+};
+
+function mkC(w,h){ const c=document.createElement('canvas'); c.width=w; c.height=h; return c; }
+
+const _sprCache = new Map();
+function spriteCanvas(name, frame, variant){
+  const key = name+'#'+frame+'#'+(variant||'');
+  let c = _sprCache.get(key);
+  if(c) return c;
+  const def = SPR[name];
+  if(!def) return null;
+  const rows = def.f[((frame|0) % def.f.length + def.f.length) % def.f.length];
+  const pal = variant && VP[variant] ? Object.assign({}, AP, VP[variant]) : AP;
+  c = mkC(16,16);
+  const g = c.getContext('2d');
+  for(let y=0;y<rows.length && y<16;y++){
+    const row = rows[y];
+    for(let x=0;x<row.length && x<16;x++){
+      const ch = row[x];
+      if(ch==='.') continue;
+      const col = pal[ch];
+      if(!col) continue;
+      g.fillStyle = col;
+      g.fillRect(x,y,1,1);
+    }
+  }
+  _sprCache.set(key,c);
+  return c;
+}
+const _flashCache = new Map();
+function flashCanvas(name, frame){
+  const key = name+'#'+frame;
+  let c = _flashCache.get(key);
+  if(c) return c;
+  const base = spriteCanvas(name, frame);
+  if(!base) return null;
+  c = mkC(16,16);
+  const g = c.getContext('2d');
+  g.drawImage(base,0,0);
+  g.globalCompositeOperation = 'source-in';
+  g.fillStyle = '#fff8e8';
+  g.fillRect(0,0,16,16);
+  _flashCache.set(key,c);
+  return c;
+}
+
+/* ---------- 맵 팔레트 ---------- */
+const MP = {
+  dark:{
+    floor:{mid:'#413b33', mid2:'#3a342c', mid3:'#4a443a', hi:'#554e43', hiLite:'#61594c',
+           lo:'#2e2922', grout:'#1b1713', moss:'#4a6132', seam:'rgba(0,0,0,.30)', seamHi:'rgba(255,255,255,.06)'},
+    wall:{top:'#7e7b70', topHi:'#97948a', topLo:'#64625a', mid:'#5a574c', mid2:'#514e43',
+          mid3:'#646155', hi:'#6e6b5e', lo:'#33302a', mortar:'#1d1b17', moss:'#4e6737'},
+    door:{wood:'#6f4626', woodHi:'#8f5c33', woodLo:'#3f2716', iron:'#c99a2c'},
+    stairs:{hole:'#08070b', step:'#4e4438', stepHi:'#71614b', glow:'rgba(255,178,80,'},
+    unseen:'#12111a', unseenHi:'#1c1b26',
+    fog:'rgba(9,10,17,.52)', shadow:'rgba(0,0,0,.55)',
+    warm:'255,190,120', vig:'rgba(0,0,0,.46)'
+  },
+  light:{
+    floor:{mid:'#c6baa1', mid2:'#beb299', mid3:'#d0c4ab', hi:'#d8ccb3', hiLite:'#ded3ba',
+           lo:'#a99d86', grout:'#8c8069', moss:'#8fa468', seam:'rgba(60,44,20,.26)', seamHi:'rgba(255,255,255,.35)'},
+    wall:{top:'#b09c79', topHi:'#cdbe9c', topLo:'#9a8868', mid:'#9d8a68', mid2:'#937f5f',
+          mid3:'#a79571', hi:'#ad9978', lo:'#7d6c51', mortar:'#6d5d46', moss:'#8fa468'},
+    door:{wood:'#8a5a34', woodHi:'#a9713f', woodLo:'#5a3a20', iron:'#b8862a'},
+    stairs:{hole:'#2a231c', step:'#94836a', stepHi:'#c0ae8c', glow:'rgba(255,178,80,'},
+    unseen:'#6a6152', unseenHi:'#776d5c',
+    fog:'rgba(30,24,17,.55)', shadow:'rgba(50,36,16,.34)',
+    warm:'255,178,90', vig:'rgba(40,28,10,.36)'
+  }
+};
+let MPAL = MP.dark;
+
+/* ---------- 타일 텍스처 생성 ---------- */
+let TILES = null;
+function rng(seed){
+  let s = (seed>>>0) || 1;
+  return function(){ s = (Math.imul(s,1664525) + 1013904223) >>> 0; return s / 4294967296; };
+}
+
+function genFloor(v, P, R){
+  const c = mkC(16,16), g = c.getContext('2d');
+  g.fillStyle = P.floor.mid; g.fillRect(0,0,16,16);
+  // 큰 얼룩 (돌의 결)
+  for(let i=0;i<3;i++){
+    const x = Math.floor(R()*13), y = Math.floor(R()*13);
+    const w = 3+Math.floor(R()*5), h = 2+Math.floor(R()*4);
+    g.globalAlpha = 0.55;
+    g.fillStyle = R()<0.5 ? P.floor.mid2 : P.floor.mid3;
+    g.fillRect(x,y,w,h);
+    g.globalAlpha = 1;
+  }
+  // 돌가루 · 자갈
+  for(let i=0;i<12;i++){
+    const x = Math.floor(R()*16), y = Math.floor(R()*16);
+    g.fillStyle = R()<0.5 ? P.floor.hi : P.floor.lo;
+    g.fillRect(x,y,1,1);
+  }
+  for(let i=0;i<4;i++){
+    const x = Math.floor(R()*15), y = Math.floor(R()*15);
+    g.fillStyle = P.floor.hi;
+    g.fillRect(x,y,2,1);
+  }
+  if(v%5===3){ // 균열
+    let x = 2+Math.floor(R()*11), y = 1+Math.floor(R()*3);
+    g.fillStyle = P.floor.lo;
+    for(let i=0;i<8;i++){
+      g.fillRect(x,y,1,1);
+      x += R()<0.5 ? -1 : 1;
+      y += 1;
+      if(y>15) break;
+    }
+  }
+  if(v%6===4){ // 이끼
+    g.fillStyle = P.floor.moss;
+    for(let i=0;i<10;i++){
+      const x = Math.floor(R()*16), y = Math.floor(R()*16);
+      g.fillRect(x,y,1,1);
+    }
+  }
+  return c;
+}
+
+function genWall(v, P, R, withTop){
+  const c = mkC(16,16), g = c.getContext('2d');
+  const W = P.wall;
+  g.fillStyle = W.mid; g.fillRect(0,0,16,16);
+  const bands = [[0,5],[5,5],[10,3],[13,3]];
+  for(let bi=0; bi<bands.length; bi++){
+    const by = bands[bi][0], bh = bands[bi][1];
+    let x = bi===0 ? -((v*4)%7) : -((v*5+2)%7);
+    while(x < 16){
+      const w = 5 + Math.floor(R()*3);
+      const tone = [W.mid, W.mid2, W.mid3][Math.floor(R()*3)];
+      g.fillStyle = tone; g.fillRect(x, by, w, bh);
+      g.fillStyle = W.hi; g.globalAlpha = 0.45; g.fillRect(x, by, w, 1); g.globalAlpha = 1;
+      g.fillStyle = W.lo; g.fillRect(x, by+bh-1, w, 1);
+      g.fillStyle = W.mortar; g.fillRect(x+w, by, 1, bh);
+      x += w+1;
+    }
+    g.fillStyle = W.mortar; g.fillRect(0, by+bh, 16, 1);
+  }
+  for(let i=0;i<8;i++){
+    g.fillStyle = R()<0.5 ? W.mid3 : W.lo;
+    g.fillRect(Math.floor(R()*16), Math.floor(R()*16), 1, 1);
+  }
+  if(v%4===1){
+    g.fillStyle = W.moss;
+    for(let i=0;i<8;i++) g.fillRect(Math.floor(R()*16), 6+Math.floor(R()*10), 1, 1);
+  }
+  // 벽 덩어리의 맨 윗줄에만 밝은 윗면
+  if(withTop){
+    g.fillStyle = W.top;   g.fillRect(0,0,16,3);
+    g.fillStyle = W.topHi; g.fillRect(0,0,16,1);
+    g.fillStyle = 'rgba(0,0,0,.4)'; g.fillRect(0,3,16,1);
+  }
+  return c;
+}
+
+function genDoor(P, R){
+  const c = mkC(16,16), g = c.getContext('2d');
+  g.fillStyle = '#0d0a08'; g.fillRect(0,0,16,16);
+  for(const [x0,x1] of [[0,2],[13,15]]){
+    g.fillStyle = P.wall.mid;   g.fillRect(x0,0,x1-x0+1,16);
+    g.fillStyle = P.wall.topHi; g.fillRect(x0,0,x1-x0+1,1);
+    g.fillStyle = P.wall.mortar;g.fillRect(x0,6,x1-x0+1,1);
+    g.fillStyle = P.wall.lo;    g.fillRect(x1,0,1,16);
+  }
+  g.fillStyle = P.wall.top;   g.fillRect(3,0,10,3);
+  g.fillStyle = P.wall.topHi; g.fillRect(3,0,10,1);
+  g.fillStyle = P.wall.lo;    g.fillRect(3,3,10,1);
+  // 통로 안쪽
+  g.fillStyle = P.floor.mid;  g.fillRect(3,4,10,9);
+  g.fillStyle = 'rgba(0,0,0,.55)'; g.fillRect(3,4,10,9);
+  g.fillStyle = 'rgba(255,190,110,.10)'; g.fillRect(5,6,6,7);
+  // 문턱
+  g.fillStyle = P.door.wood;   g.fillRect(3,13,10,2);
+  g.fillStyle = P.door.woodLo; g.fillRect(3,15,10,1);
+  g.fillStyle = P.door.iron;   g.fillRect(7,13,2,1);
+  return c;
+}
+
+function genStairs(P, R){
+  const c = mkC(16,16), g = c.getContext('2d');
+  g.fillStyle = P.stairs.hole; g.fillRect(0,0,16,16);
+  for(let i=0;i<4;i++){
+    const w = 14 - i*2;
+    const x = 1 + i;
+    const y = 2 + i*3;
+    g.fillStyle = P.stairs.step;   g.fillRect(x,y,w,3);
+    g.fillStyle = P.stairs.stepHi; g.fillRect(x,y,w,1);
+    g.fillStyle = 'rgba(0,0,0,.5)';g.fillRect(x,y+3,w,1);
+  }
+  g.fillStyle = P.stairs.stepHi; g.fillRect(1,1,14,1);
+  g.fillStyle = 'rgba(255,170,70,.16)'; g.fillRect(4,11,8,4);
+  return c;
+}
+
+function genUnseen(v, P, R){
+  const c = mkC(16,16), g = c.getContext('2d');
+  g.fillStyle = P.unseen; g.fillRect(0,0,16,16);
+  for(let i=0;i<12;i++){
+    const x = Math.floor(R()*16), y = Math.floor(R()*16);
+    g.fillStyle = P.unseenHi; g.fillRect(x,y,1,1);
+  }
+  return c;
+}
+
+function genShade(P){
+  const c = mkC(16,6), g = c.getContext('2d');
+  const grd = g.createLinearGradient(0,0,0,6);
+  grd.addColorStop(0, P.shadow); grd.addColorStop(1,'rgba(0,0,0,0)');
+  g.fillStyle = grd; g.fillRect(0,0,16,6);
+  return c;
+}
+
+const FLOOR_VARIANTS = 8, WALL_VARIANTS = 8, UNSEEN_VARIANTS = 6;
+function buildAtlas(){
+  MPAL = (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? MP.dark : MP.light;
+  const P = MPAL;
+  TILES = { floor:[], wall:[], unseen:[] };
+  for(let v=0;v<FLOOR_VARIANTS;v++) TILES.floor.push(genFloor(v,P,rng(1013+v*277)));
+  TILES.wall = []; TILES.wallBody = [];
+  for(let v=0;v<WALL_VARIANTS;v++){
+    TILES.wall.push(genWall(v,P,rng(2017+v*331),true));
+    TILES.wallBody.push(genWall(v,P,rng(2017+v*331),false));
+  }
+  for(let v=0;v<UNSEEN_VARIANTS;v++) TILES.unseen.push(genUnseen(v,P,rng(3011+v*97)));
+  TILES.door = genDoor(P, rng(4099));
+  TILES.stairs = genStairs(P, rng(5087));
+  TILES.shade = genShade(P);
+}
+
+/* =========================================================
+   2. 상태 · 유틸
+   ========================================================= */
 const MONS = {
-  slime:   {name:'슬라임',   hp:9,  atk:4,  def:0, exp:5,   gold:[1,4],     spr:'slime',    minF:1},
-  bat:     {name:'박쥐',     hp:6,  atk:5,  def:0, exp:6,   gold:[2,5],     spr:'bat',      minF:1, erratic:0.4},
-  goblin:  {name:'고블린',   hp:14, atk:7,  def:1, exp:10,  gold:[4,9],     spr:'goblin',   minF:2},
-  skeleton:{name:'스켈레톤', hp:20, atk:10, def:2, exp:16,  gold:[6,12],    spr:'skeleton', minF:4},
-  orc:     {name:'오크',     hp:30, atk:14, def:3, exp:26,  gold:[10,20],   spr:'orc',      minF:6},
-  mage:    {name:'마법사',   hp:18, atk:12, def:1, exp:30,  gold:[14,26],   spr:'mage',     minF:7, ranged:4},
-  boss:    {name:'던전 군주',hp:85, atk:17, def:4, exp:130, gold:[80,140],  spr:'boss',     boss:true}
+  slime:   {name:'슬라임',   hp:9,  atk:4,  def:0, exp:5,   gold:[1,4],   spr:'slime',    minF:1},
+  bat:     {name:'박쥐',     hp:6,  atk:5,  def:0, exp:6,   gold:[2,5],   spr:'bat',      minF:1, erratic:0.4},
+  goblin:  {name:'고블린',   hp:14, atk:7,  def:1, exp:10,  gold:[4,9],   spr:'goblin',   minF:2},
+  skeleton:{name:'스켈레톤', hp:20, atk:10, def:2, exp:16,  gold:[6,12],  spr:'skeleton', minF:4},
+  orc:     {name:'오크',     hp:30, atk:14, def:3, exp:26,  gold:[10,20], spr:'orc',      minF:6},
+  mage:    {name:'마법사',   hp:18, atk:12, def:1, exp:30,  gold:[14,26], spr:'mage',     minF:7, ranged:4},
+  boss:    {name:'던전 군주',hp:85, atk:17, def:4, exp:130, gold:[80,140],spr:'boss',     boss:true}
 };
 
 const ITEMS = {
-  potion:  {name:'회복 물약',        kind:'use', heal:32, spr:'potion',  desc:'HP 28 회복'},
-  fire:    {name:'화염 두루마리',    kind:'use', effect:'fire',  spr:'scroll', desc:'보이는 적 전체 12~18 피해'},
-  blink:   {name:'공간 이동 두루마리',kind:'use', effect:'blink', spr:'scroll', desc:'층의 무작위 위치로 이동'},
-  dagger:  {name:'낡은 단검', kind:'weapon', atk:2,  spr:'sword', desc:'공격 +2'},
-  bronze:  {name:'청동 검',   kind:'weapon', atk:4,  spr:'sword', desc:'공격 +4'},
-  silver:  {name:'은빛 장검', kind:'weapon', atk:7,  spr:'sword', desc:'공격 +7'},
-  rune:    {name:'룬 대검',   kind:'weapon', atk:10, spr:'sword', desc:'공격 +10'},
-  fang:    {name:'용의 송곳니',kind:'weapon', atk:14, spr:'sword', desc:'공격 +14'},
-  leather: {name:'가죽 조끼', kind:'armor', def:1, spr:'armor', desc:'방어 +1'},
-  chain:   {name:'사슬 갑옷', kind:'armor', def:2, spr:'armor', desc:'방어 +2'},
-  mithril: {name:'미스릴 갑옷',kind:'armor', def:4, spr:'armor', desc:'방어 +4'},
-  dragon:  {name:'용비늘 갑옷',kind:'armor', def:6, spr:'armor', desc:'방어 +6'}
+  potion:  {name:'회복 물약',        kind:'use', heal:28, spr:'potion',  desc:'HP 28 회복'},
+  fire:    {name:'화염 두루마리',    kind:'use', effect:'fire',  spr:'scrollFire', desc:'보이는 적 전체 12~18 피해'},
+  blink:   {name:'공간 이동 두루마리',kind:'use', effect:'blink', spr:'scrollBlink',desc:'층의 무작위 위치로 이동'},
+  dagger:  {name:'낡은 단검', kind:'weapon', atk:2,  spr:'sword', tier:'',       desc:'공격 +2'},
+  bronze:  {name:'청동 검',   kind:'weapon', atk:4,  spr:'sword', tier:'bronze', desc:'공격 +4'},
+  silver:  {name:'은빛 장검', kind:'weapon', atk:7,  spr:'sword', tier:'silver', desc:'공격 +7'},
+  rune:    {name:'룬 대검',   kind:'weapon', atk:10, spr:'sword', tier:'rune',   desc:'공격 +10'},
+  fang:    {name:'용의 송곳니',kind:'weapon', atk:14, spr:'sword', tier:'fang',   desc:'공격 +14'},
+  leather: {name:'가죽 조끼', kind:'armor', def:1, spr:'armor', tier:'leather', desc:'방어 +1'},
+  chain:   {name:'사슬 갑옷', kind:'armor', def:2, spr:'armor', tier:'chain',   desc:'방어 +2'},
+  mithril: {name:'미스릴 갑옷',kind:'armor', def:4, spr:'armor', tier:'mithril', desc:'방어 +4'},
+  dragon:  {name:'용비늘 갑옷',kind:'armor', def:6, spr:'armor', tier:'dragon',  desc:'방어 +6'}
 };
 
-/* =========================================================
-   상태 · 유틸
-   ========================================================= */
 let S = null;
-let dpr = 1, cw = 0, ch = 0, tile = 24, camX = 0, camY = 0, cols = 0, rows = 0, offX = 0, offY = 0;
+let dpr = 1, cw = 0, ch = 0, tile = 34, cols = 10, rows = 16, offX = 0, offY = 0;
+let camX = 0, camY = 0, camTX = 0, camTY = 0, camSnap = true;
 let soundOn = true;
 
 const clamp = (v,a,b) => v<a?a:(v>b?b:v);
@@ -485,6 +1177,7 @@ const opaque = (x,y) => opaqueAt(S,x,y);
 const arr2str = a => { let s=''; for(let i=0;i<a.length;i++) s+=String.fromCharCode(48+a[i]); return s; };
 const str2arr = s => { const a=new Uint8Array(s.length); for(let i=0;i<s.length;i++) a[i]=s.charCodeAt(i)-48; return a; };
 function hash2(x,y){ let h=(x*374761393+y*668265263)|0; h=Math.imul(h^(h>>>13),1274126177); return (h^(h>>>16))>>>0; }
+function nowMs(){ return (window.performance && performance.now) ? performance.now() : Date.now(); }
 
 function rand(){
   let a = S.rngState = (S.rngState + 0x6D2B79F5) | 0;
@@ -503,16 +1196,16 @@ function newState(seed){
     t:new Uint8Array(MAP_W*MAP_H),
     seen:new Uint8Array(MAP_W*MAP_H),
     vis:new Uint8Array(MAP_W*MAP_H),
-    start:{x:2,y:2}, stairs:null, boss:false,
+    start:{x:2,y:2}, stairs:null, boss:false, torches:[],
     p:{x:2,y:2,hp:38,maxhp:38,atk:6,def:1,lvl:1,exp:0,gold:0,kills:0,
        inv:[{id:'potion',n:2}], weapon:'dagger', armor:null},
-    monsters:[], items:[], props:[], log:[],
+    monsters:[], items:[], props:[], decor:[], log:[],
     gen:{stairsReachable:true, unreachable:0}
   };
 }
 
 /* =========================================================
-   던전 생성
+   3. 던전 생성
    ========================================================= */
 function carveCorridor(a,b){
   const t=S.t;
@@ -530,12 +1223,12 @@ function bfsDist(startX,startY){
   d[startY*W+startX]=0; q[tail++]=startY*W+startX;
   while(head<tail){
     const cur=q[head++]; const x=cur%W, y=(cur-x)/W; const cd=d[cur];
-    const nb=[[1,0],[-1,0],[0,1],[0,-1]];
     for(let k=0;k<4;k++){
-      const nx=x+nb[k][0], ny=y+nb[k][1];
+      const nx=x+(k===0?1:k===1?-1:0), ny=y+(k===2?1:k===3?-1:0);
       if(nx<0||ny<0||nx>=W||ny>=H) continue;
       const ni=ny*W+nx;
-      if(!(S.t[ni]===FLOOR||S.t[ni]===DOOR||S.t[ni]===STAIRS)) continue;
+      const v=S.t[ni];
+      if(!(v===FLOOR||v===DOOR||v===STAIRS)) continue;
       if(d[ni]!==-1) continue;
       d[ni]=cd+1; q[tail++]=ni;
     }
@@ -548,7 +1241,7 @@ function generateFloor(){
   S.t = new Uint8Array(W*H);
   S.seen = new Uint8Array(W*H);
   S.vis = new Uint8Array(W*H);
-  S.monsters=[]; S.items=[]; S.props=[];
+  S.monsters=[]; S.items=[]; S.props=[]; S.decor=[]; S.torches=[];
   const t=S.t;
   const rooms=[];
   for(let tries=0; tries<320 && rooms.length<9; tries++){
@@ -587,7 +1280,6 @@ function generateFloor(){
     if(a!==b) carveCorridor(ctr[a],ctr[b]);
   }
 
-  // 문: 방 둘레에서 복도가 만나는 칸
   let doors=0;
   for(const r of rooms){
     const cells=[];
@@ -606,7 +1298,6 @@ function generateFloor(){
     }
   }
 
-  // 시작 · 계단
   const start={x:ctr[0].x, y:ctr[0].y};
   if(!walkableAt(S,start.x,start.y)){ start.x=rooms[0].x; start.y=rooms[0].y; }
   S.start = start;
@@ -616,7 +1307,6 @@ function generateFloor(){
   S.boss = isBoss;
 
   const dist = bfsDist(start.x, start.y);
-  // 모든 바닥 셀 목록(도달 가능)
   const cells=[];
   for(let y=1;y<H-1;y++) for(let x=1;x<W-1;x++){
     const i=y*W+x;
@@ -634,7 +1324,6 @@ function generateFloor(){
   }
   S.stairs = stairs;
 
-  // 몬스터
   const farCells = shuffled.filter(c => c.d>=5 && !(stairs && c.x===stairs.x && c.y===stairs.y));
   const nearCells = shuffled.filter(c => !(stairs && c.x===stairs.x && c.y===stairs.y));
   const monPool = Object.keys(MONS).filter(k=>!MONS[k].boss && MONS[k].minF<=S.floor);
@@ -645,7 +1334,7 @@ function generateFloor(){
     return {k:key, name:d.name, x, y, hp, maxhp:hp,
       atk:d.atk+Math.floor(over*0.28), def:d.def, exp:d.exp+over*2,
       gold:[d.gold[0]+over, d.gold[1]+over], spr:d.spr,
-      awake:false, boss:!!d.boss, cd:0};
+      awake:false, boss:!!d.boss, cd:0, flashT:-1e9};
   };
   if(isBoss){
     const spot = farCells[0] || shuffled[0];
@@ -669,7 +1358,6 @@ function generateFloor(){
     }
   }
 
-  // 아이템 · 상자 · 함정
   const used = new Set();
   S.monsters.forEach(m=>used.add(m.x+','+m.y));
   if(stairs) used.add(stairs.x+','+stairs.y);
@@ -692,12 +1380,35 @@ function generateFloor(){
     }
   }
 
-  // 연결성 검증
+  // 바닥 장식 (잔해 · 뼈 · 버섯)
+  for(let y=1;y<H-1;y++){
+    for(let x=1;x<W-1;x++){
+      const i=y*W+x;
+      if(t[i]!==FLOOR) continue;
+      if(used.has(x+','+y)) continue;
+      const h=hash2(x,y);
+      if(h%13!==0) continue;
+      const kinds = ['rubble','rubble','mush'];
+      S.decor.push({x,y,k:kinds[h%kinds.length]});
+      used.add(x+','+y);
+    }
+  }
+
+  // 횃불: 아래가 통행 가능한 벽면
+  for(let y=1;y<H-1 && S.torches.length<26;y++){
+    for(let x=1;x<W-1;x++){
+      if(t[y*W+x]!==WALL) continue;
+      if(!walkableAt(S,x,y+1)) continue;
+      if(hash2(x,y)%6!==0) continue;
+      S.torches.push({x,y,ph:(hash2(x,y)%360)/57});
+    }
+  }
+
   let unreachable=0;
   for(let i=0;i<W*H;i++){ const v=t[i]; if((v===FLOOR||v===DOOR) && dist[i]<0) unreachable++; }
   const stairsOk = !stairs || dist[stairs.y*W+stairs.x] >= 0;
   S.gen = {stairsReachable:stairsOk, unreachable};
-  if(!stairsOk && stairs){ // 안전장치: 시작점에서 계단까지 곧은 복도
+  if(!stairsOk && stairs){
     carveCorridor(start, stairs);
     t[stairs.y*W+stairs.x]=STAIRS;
     S.gen.stairsReachable = bfsDist(start.x,start.y)[stairs.y*W+stairs.x] >= 0;
@@ -721,7 +1432,7 @@ function rollItem(floor){
 }
 
 /* =========================================================
-   시야 · 전투
+   4. 시야
    ========================================================= */
 function hasLOS(x0,y0,x1,y1){
   let x=x0, y=y0;
@@ -736,7 +1447,6 @@ function hasLOS(x0,y0,x1,y1){
     if(e2 > -dy){ err -= dy; nx = x+sx; }
     if(e2 < dx){ err += dx; ny = y+sy; }
     if(nx!==x && ny!==y){
-      // 대각선 사이 두 칸이 모두 벽이면 막힌다
       if(opaque(nx,y) && opaque(x,ny)) return false;
     }
     x=nx; y=ny;
@@ -764,6 +1474,43 @@ function computeFOV(){
   }
 }
 
+/* =========================================================
+   5. 이펙트
+   ========================================================= */
+const FX = { floaters:[], slashes:[], parts:[], ripples:[], shakeAmp:0, shakeT:-1e9, levelT:-1e9, healT:-1e9 };
+
+function addFloater(tx,ty,text,color,big){
+  const f = FX.floaters;
+  if(f.length>40) f.shift();
+  f.push({x:tx, y:ty, text, color:color||'#fff', t0:nowMs(), dur:big?1150:820, big:!!big, vx:(rand()-0.5)*0.12});
+}
+function addSlash(tx,ty,dx,dy,crit){
+  const a = FX.slashes;
+  if(a.length>14) a.shift();
+  a.push({x:tx, y:ty, dx, dy, t0:nowMs(), dur:crit?250:190, crit:!!crit});
+}
+function addSparks(tx,ty,n,color,pow){
+  const p=FX.parts;
+  const base = pow||1;
+  for(let i=0;i<n;i++){
+    if(p.length>140) p.shift();
+    const ang = rand()*Math.PI*2, sp = (0.55+rand()*1.5)*base;
+    p.push({x:tx+0.5, y:ty+0.5, vx:Math.cos(ang)*sp*0.5, vy:Math.sin(ang)*sp*0.5-0.4,
+      t0:nowMs(), dur:320+rand()*300, color, size:1+rand()*1.6});
+  }
+}
+function addRipple(tx,ty){ const r=FX.ripples; if(r.length>6) r.shift(); r.push({x:tx,y:ty,t0:nowMs()}); }
+function shakeScreen(amp){ FX.shakeAmp = Math.max(FX.shakeAmp*0.6, amp); FX.shakeT = nowMs(); }
+function hitFlash(){
+  stage.classList.remove('hit');
+  void stage.offsetWidth;
+  stage.classList.add('hit');
+  setTimeout(()=>stage.classList.remove('hit'), 320);
+}
+
+/* =========================================================
+   6. 전투 · 성장
+   ========================================================= */
 function monsterAt(x,y){
   for(const m of S.monsters) if(m.hp>0 && m.x===x && m.y===y) return m;
   return null;
@@ -785,6 +1532,10 @@ function gainExp(n){
   if(ups){
     log(`레벨 업! Lv ${S.p.lvl} — 최대 HP +${7*ups}, 공격 +${ups}`, 'good');
     sfx('level');
+    FX.levelT = nowMs();
+    addFloater(S.p.x, S.p.y-0.3, 'LEVEL UP!', '#ffd75e', true);
+    addSparks(S.p.x, S.p.y, 16, '#ffd75e', 1.4);
+    addSparks(S.p.x, S.p.y, 8, '#fff6cf', 0.9);
   }
 }
 
@@ -794,39 +1545,184 @@ function killMonster(m){
   S.p.gold += g; S.p.kills++;
   gainExp(m.exp);
   log(`${m.name} 처치 (+${g} 골드, +${m.exp} EXP)`, m.boss?'boss':'good');
+  addFloater(m.x, m.y, '+'+g+'g', '#ffd75e');
+  addSparks(m.x, m.y, m.boss?26:10, m.boss?'#ff9a5a':'#ffd28a', m.boss?1.8:1);
   if(m.boss) bossKilled();
 }
 
 function attackMonster(m){
-  const dmg = Math.max(1, atkPower() + rrange(-1,2) - m.def);
+  const crit = rand() < 0.13;
+  let dmg = Math.max(1, atkPower() + rrange(-1,2) - m.def);
+  if(crit) dmg = Math.max(1, Math.round(dmg*1.7));
   m.hp -= dmg;
   m.awake = true;
-  log(`${m.name}에게 ${dmg} 피해`, m.boss?'boss':'hit');
-  sfx('hit');
+  m.flashT = nowMs();
+  const dx = Math.sign(m.x - S.p.x), dy = Math.sign(m.y - S.p.y);
+  addSlash(m.x, m.y, dx, dy, crit);
+  addFloater(m.x, m.y, (crit?'치명! ':'') + '-'+dmg, crit?'#ffe08a':'#ffe3cd', crit);
+  addSparks(m.x, m.y, crit?14:7, crit?'#ffe08a':'#ffb59a', crit?1.4:1);
+  if(crit) shakeScreen(3.2);
+  log(`${m.name}에게 ${dmg} 피해${crit?' (치명타!)':''}`, m.boss?'boss':'hit');
+  sfx(crit?'crit':'hit');
   if(m.hp <= 0) killMonster(m);
+}
+
+function damagePlayer(dmg, attacker){
+  S.p.hp -= dmg;
+  FX.healT = -1e9;
+  addFloater(S.p.x, S.p.y, '-'+dmg, '#ff8d7a');
+  addSparks(S.p.x, S.p.y, 6, '#ff6b5a', 0.9);
+  shakeScreen(Math.min(9, 2.5 + dmg*0.4));
+  hitFlash();
+  // 추격 중에는 목표가 때려도 멈추지 않는다 (탭한 적은 끝까지 공격)
+  if(auto.mode === 'chase' && attacker && attacker === auto.target) return;
+  if(auto.path.length || auto.mode==='chase') stopAuto('피격! 이동을 멈췄다');
 }
 
 function monsterAttack(m){
   if(m.ranged){ monsterBolt(m); return; }
   const dmg = Math.max(1, m.atk + rrange(-1,1) - defPower());
-  S.p.hp -= dmg;
   log(`${m.name}의 공격! ${dmg} 피해`, 'warn');
   sfx('hurt');
-  hitFlash();
+  damagePlayer(dmg, m);
 }
 function monsterBolt(m){
   const dmg = Math.max(1, m.atk - 1 + rrange(-1,1) - Math.floor(defPower()*0.5));
-  S.p.hp -= dmg;
   log(`${m.name}의 마법 화살! ${dmg} 피해`, 'warn');
   sfx('hurt');
-  hitFlash();
+  addSparks(S.p.x, S.p.y, 5, '#9ce7ff', 1);
+  damagePlayer(dmg, m);
 }
 
 /* =========================================================
-   행동
+   7. 이동 · 자동 이동
    ========================================================= */
+const DIRS = [[1,0],[-1,0],[0,1],[0,-1]];
+const auto = { path: [], mode: 'walk', target: null, t: 0, chase: false };
+
+function stopAuto(msg){
+  auto.path.length = 0;
+  auto.target = null;
+  auto.mode = 'walk';
+  auto.chase = false;
+  auto.t = 0;
+  if(msg) toast(msg, 'warn');
+}
+
+function startAuto(path, mode, target){
+  if(!path || !path.length) return false;
+  auto.path = path.slice();
+  auto.mode = mode || 'walk';
+  auto.target = target || null;
+  auto.t = STEP_MS;
+  return true;
+}
+
+function pathTo(tx,ty){
+  const W=S.w, H=S.h;
+  if(!inb(tx,ty)) return null;
+  const prev = new Int32Array(W*H).fill(-2);
+  const q = new Int32Array(W*H); let head=0, tail=0;
+  const si = S.p.y*W+S.p.x;
+  const ti = ty*W+tx;
+  prev[si] = -1; q[tail++] = si;
+  const blocked = new Set();
+  for(const m of S.monsters) if(m.hp>0) blocked.add(m.y*W+m.x);
+  while(head<tail){
+    const cur = q[head++];
+    if(cur === ti) break;
+    const x = cur%W, y = (cur-x)/W;
+    for(const [dx,dy] of DIRS){
+      const nx=x+dx, ny=y+dy;
+      if(nx<0||ny<0||nx>=W||ny>=H) continue;
+      const ni = ny*W+nx;
+      if(prev[ni] !== -2) continue;
+      const v = S.t[ni];
+      if(!(v===FLOOR||v===DOOR||v===STAIRS)) continue;
+      if(blocked.has(ni) && ni !== ti) continue;
+      prev[ni] = cur; q[tail++] = ni;
+    }
+  }
+  if(prev[ti] === -2) return null;
+  const out = [];
+  let cur = ti, guard = 0;
+  while(cur !== si && guard++ < 6000){
+    const x = cur%W, y = (cur-x)/W;
+    out.push({x,y});
+    cur = prev[cur];
+    if(cur < 0) return null;
+  }
+  if(cur !== si) return null;
+  out.reverse();
+  return out;
+}
+
+function pathToAdjacent(m){
+  const cand = [];
+  for(const [dx,dy] of DIRS){
+    const x = m.x+dx, y = m.y+dy;
+    if(!walkable(x,y)) continue;
+    if(monsterAt(x,y)) continue;
+    if(x===S.p.x && y===S.p.y){ cand.push({x,y,d:0}); continue; }
+    const p = pathTo(x,y);
+    if(p) cand.push({x,y,d:p.length});
+  }
+  if(!cand.length) return null;
+  cand.sort((a,b)=>a.d-b.d);
+  if(cand[0].d === 0) return [];
+  return pathTo(cand[0].x, cand[0].y);
+}
+
+function visSet(){
+  const s = new Set();
+  for(const m of S.monsters) if(m.hp>0 && S.vis[I(m.x,m.y)]) s.add(m.x+','+m.y);
+  return s;
+}
+
+function autoStep(){
+  if(!S || S.screen!=='play'){ stopAuto(); return; }
+  if(auto.mode === 'chase'){
+    const m = auto.target;
+    if(!m || m.hp <= 0){ stopAuto(); return; }
+    const visible = S.vis[I(m.x,m.y)];
+    if(!visible){ stopAuto(); return; }
+    if(cheb(m.x,m.y,S.p.x,S.p.y) <= 1){
+      const dx = Math.sign(m.x-S.p.x), dy = Math.sign(m.y-S.p.y);
+      const before = visSet();
+      attackMonster(m); endTurn(); stopAuto();
+      if(S.screen === 'play' && S.p.hp > 0) { /* noop */ }
+      return;
+    }
+    const path = pathToAdjacent(m);
+    if(!path || !path.length){ stopAuto('다가갈 길이 없다'); return; }
+    auto.path = path;
+  }
+  if(!auto.path.length){ stopAuto(); return; }
+  const nx = auto.path[0];
+  const m = monsterAt(nx.x, nx.y);
+  if(m){ stopAuto('적이 막고 있다'); return; }
+  if(!walkable(nx.x, nx.y)){ stopAuto(); return; }
+  const before = visSet();
+  const hp0 = S.p.hp;
+  const chasing = auto.mode === 'chase';
+  auto.path.shift();
+  moveTo(nx.x, nx.y);
+  endTurn();
+  if(S.screen !== 'play'){ stopAuto(); return; }
+  if(!chasing){
+    if(S.p.hp < hp0){ stopAuto('피격! 이동을 멈췄다'); return; }
+    let seenNew = false;
+    const after = visSet();
+    after.forEach(k=>{ if(!before.has(k)) seenNew = true; });
+    if(seenNew){ stopAuto('적 발견 — 멈췄다'); return; }
+    if(S.t[I(S.p.x,S.p.y)] === STAIRS){ stopAuto(); return; }
+  }
+  if(auto.mode !== 'chase' && !auto.path.length) stopAuto();
+}
+
 function act(dx,dy){
   if(!S || S.screen!=='play') return;
+  stopAuto();
   if(dx===0 && dy===0){ endTurn(); return; }
   const nx=S.p.x+dx, ny=S.p.y+dy;
   if(!inb(nx,ny)) return;
@@ -843,6 +1739,7 @@ function moveTo(x,y){
   if(it){
     S.items = S.items.filter(o => o!==it);
     addItem(it.id);
+    addSparks(x,y,5,'#ffe9a8',0.8);
   }
   const ch2 = S.props.find(o => o.kind==='chest' && o.x===x && o.y===y && !o.opened);
   if(ch2){
@@ -850,6 +1747,8 @@ function moveTo(x,y){
     const g = rrange(8,18) + S.floor*3;
     S.p.gold += g;
     log(`보물 상자를 열었다 (+${g} 골드)`, 'loot');
+    addFloater(x,y,'+'+g+'g','#ffd75e');
+    addSparks(x,y,10,'#ffd75e',1.1);
     sfx('pickup');
     if(rand()<0.65) addItem(rollItem(S.floor+1));
   }
@@ -858,16 +1757,17 @@ function moveTo(x,y){
     tr.revealed = true;
     if(tr.type==='spike'){
       const dmg = rrange(3,5) + Math.floor(S.floor/3);
-      S.p.hp -= dmg;
       log(`함정! 가시가 튀어나와 ${dmg} 피해`, 'warn');
-      sfx('hurt'); hitFlash();
+      sfx('hurt');
+      addSparks(x,y,8,'#cfd8e4',1);
+      damagePlayer(dmg, null);
     } else {
       log('함정! 경보가 울려 적들이 몰려온다', 'warn');
       for(const mo of S.monsters) if(cheb(mo.x,mo.y,x,y)<=14) mo.awake=true;
       sfx('alarm');
+      addFloater(x,y,'!','#ffb13d',true);
     }
   } else {
-    // 가까운 함정을 드물게 발견
     for(const o of S.props){
       if(o.kind==='trap' && !o.revealed && cheb(o.x,o.y,x,y)<=1 && rand()<0.45){
         o.revealed = true;
@@ -882,10 +1782,10 @@ function endTurn(){
   if(S.screen!=='play') return;
   S.turn++;
   monstersAct();
-  if(S.screen!=='play'){ updateHUD(); render(); save(); return; }
+  if(S.screen!=='play'){ updateHUD(); save(); return; }
   computeFOV();
   checkDeath();
-  updateHUD(); render(); save();
+  updateHUD(); save();
 }
 
 function monstersAct(){
@@ -904,7 +1804,7 @@ function monsterTurn(m){
     if(d<=6 && los) m.awake = true;
     else if(d<=2) m.awake = true;
   } else if(d>13 && !m.boss && rand()<0.08){
-    m.awake = false;   // 너무 멀어지면 추격을 포기
+    m.awake = false;
   }
   if(m.awake && m.boss){
     m.cd = (m.cd||0) + 1;
@@ -913,9 +1813,10 @@ function monsterTurn(m){
       if(spot){
         const nm = {k:'slime', name:'슬라임', x:m.x+spot[0], y:m.y+spot[1],
           hp:9+Math.floor(S.floor*1.5), maxhp:9+Math.floor(S.floor*1.5),
-          atk:4+Math.floor(S.floor*0.3), def:0, exp:5, gold:[1,4], spr:'slime', awake:true, boss:false, cd:0};
+          atk:4+Math.floor(S.floor*0.3), def:0, exp:5, gold:[1,4], spr:'slime', awake:true, boss:false, cd:0, flashT:-1e9};
         S.monsters.push(nm);
         log('던전 군주가 슬라임을 불러냈다!', 'boss');
+        addSparks(nm.x,nm.y,8,'#8ad06a',1);
       }
     }
   }
@@ -957,6 +1858,7 @@ function checkDeath(){
   if(S.p.hp<=0){
     S.p.hp = 0;
     S.screen='dead';
+    stopAuto();
     updateRecords();
     log('당신은 쓰러졌다…', 'boss');
     showDeath();
@@ -965,6 +1867,7 @@ function checkDeath(){
 
 function bossKilled(){
   S.screen='win';
+  stopAuto();
   updateRecords('win');
   showWin();
 }
@@ -972,34 +1875,40 @@ function bossKilled(){
 function descend(){
   if(S.screen!=='play') return;
   if(!S.stairs || S.t[I(S.p.x,S.p.y)]!==STAIRS){ log('여기에는 계단이 없다', 'dim'); return; }
+  stopAuto();
   S.floor++;
   S.p.hp = Math.min(S.p.maxhp, S.p.hp + 5);
   enterFloor();
   log(`B${S.floor}F로 내려왔다`, 'info');
+  addSparks(S.p.x,S.p.y,12,'#ffc46a',1.2);
   updateRecords();
-  updateHUD(); render(); save();
+  updateHUD(); save();
 }
 
 function continueDeeper(){
   if(S.screen==='win') S.screen='play';
+  stopAuto();
   S.floor++;
   S.p.hp = Math.min(S.p.maxhp, S.p.hp + 6);
   hideOverlays();
   enterFloor();
   log(`심연 B${S.floor}F — 더 깊은 어둠이 기다린다`, 'info');
   updateRecords();
-  updateHUD(); render(); save();
+  updateHUD(); save();
 }
 
 function enterFloor(){
   generateFloor();
   S.p.x = S.start.x; S.p.y = S.start.y;
   S.turn = 0;
+  FX.floaters.length = 0; FX.slashes.length = 0; FX.parts.length = 0; FX.ripples.length = 0;
   computeFOV();
+  camSnap = true;
+  playerVis.x = S.p.x; playerVis.y = S.p.y; playerVis.fx = S.p.x; playerVis.fy = S.p.y;
 }
 
 /* =========================================================
-   아이템 · 장비
+   8. 아이템 · 장비
    ========================================================= */
 function addStack(id){
   const e = S.p.inv.find(o=>o.id===id);
@@ -1027,6 +1936,7 @@ function addItem(id){
       if(cur) addStack(cur);
       S.p[slot] = id;
       log(`${d.name} 획득 — 바로 장착했다`, 'loot');
+      addFloater(S.p.x, S.p.y-0.2, d.name, '#9bd06d');
     } else {
       addStack(id);
       log(`${d.name} 획득 (가방)`, 'loot');
@@ -1034,8 +1944,9 @@ function addItem(id){
   } else {
     addStack(id);
     log(`${d.name} 획득`, 'loot');
+    addFloater(S.p.x, S.p.y-0.2, d.name, '#9bd06d');
   }
-  updateHUD(); renderInv();
+  updateHUD();
 }
 
 function equip(id){
@@ -1049,7 +1960,7 @@ function equip(id){
   S.p[slot] = id;
   log(`${d.name} 장착`, 'good');
   sfx('equip');
-  updateHUD(); renderInv(); render(); save();
+  updateHUD(); save();
 }
 
 function useItem(id, fromQuick){
@@ -1064,17 +1975,22 @@ function useItem(id, fromQuick){
     S.p.hp += h; removeFromInv(id);
     log(`회복 물약 — HP +${h}`, 'good');
     sfx('heal');
+    addFloater(S.p.x, S.p.y, '+'+h, '#8ad06a');
+    addSparks(S.p.x, S.p.y, 10, '#9bd06d', 0.9);
   } else if(id==='fire'){
     const targets = S.monsters.filter(m=>m.hp>0 && S.vis[I(m.x,m.y)]);
     if(!targets.length){ log('시야 안에 적이 없다', 'dim'); return false; }
     removeFromInv(id);
     for(const m of targets.slice()){
       const dmg = rrange(12,18);
-      m.hp -= dmg; m.awake = true;
+      m.hp -= dmg; m.awake = true; m.flashT = nowMs();
       log(`화염이 ${m.name}을 태웠다 (${dmg})`, 'hit');
+      addFloater(m.x,m.y,'-'+dmg,'#ffb13d');
+      addSparks(m.x,m.y,10,'#ff9a3d',1.2);
       if(m.hp<=0) killMonster(m);
     }
     sfx('fire');
+    shakeScreen(3);
   } else if(id==='blink'){
     removeFromInv(id);
     const spots=[];
@@ -1088,14 +2004,18 @@ function useItem(id, fromQuick){
       log('공간이 뒤틀렸지만 이동할 곳이 없다', 'dim');
     } else {
       const p = spots[rnd(spots.length)];
+      addSparks(S.p.x,S.p.y,12,'#7ad9e8',1.2);
       S.p.x=p.x; S.p.y=p.y;
       log('공간 이동 — 던전 어딘가로 순간이동했다', 'good');
       sfx('blink');
+      addSparks(S.p.x,S.p.y,12,'#7ad9e8',1.2);
+      camSnap = true;
+      playerVis.x = p.x; playerVis.y = p.y; playerVis.fx = p.x; playerVis.fy = p.y;
     }
   }
   computeFOV();
-  renderInv();
   endTurn();
+  save();
   return true;
 }
 
@@ -1107,15 +2027,15 @@ function quickPotion(){
 }
 
 /* =========================================================
-   저장 · 기록
+   9. 저장 · 기록
    ========================================================= */
 function save(){
   if(!S || (S.screen!=='play' && S.screen!=='dead' && S.screen!=='win')) return;
   try{
     const d={ v:1, seed:S.seed, rng:S.rngState, floor:S.floor, turn:S.turn,
       w:S.w, h:S.h, t:arr2str(S.t), seen:arr2str(S.seen),
-      start:S.start, stairs:S.stairs, boss:S.boss,
-      p:S.p, mons:S.monsters, items:S.items, props:S.props,
+      start:S.start, stairs:S.stairs, boss:S.boss, torches:S.torches,
+      p:S.p, mons:S.monsters, items:S.items, props:S.props, decor:S.decor,
       log:S.log.slice(-24), screen:S.screen };
     localStorage.setItem(KEY_SAVE, JSON.stringify(d));
   }catch(e){}
@@ -1139,8 +2059,10 @@ function hydrate(d){
   st.start = d.start||{x:2,y:2};
   st.stairs = d.stairs||null;
   st.boss = !!d.boss;
+  st.torches = d.torches||[];
   st.p = d.p; st.p.inv = st.p.inv||[];
-  st.monsters = d.mons||[]; st.items = d.items||[]; st.props = d.props||[];
+  st.monsters = (d.mons||[]).map(m=>{ if(m.flashT===undefined) m.flashT=-1e9; return m; });
+  st.items = d.items||[]; st.props = d.props||[]; st.decor = d.decor||[];
   st.log = d.log||[]; st.screen = d.screen||'play';
   return st;
 }
@@ -1159,7 +2081,7 @@ function updateRecords(kind){
 }
 
 /* =========================================================
-   사운드
+   10. 사운드
    ========================================================= */
 let AC = null;
 function sfx(kind){
@@ -1170,16 +2092,18 @@ function sfx(kind){
     if(AC.state === 'suspended') AC.resume();
     const now = AC.currentTime;
     const seq = {
-      hit:   [[180,0.05,'square',0.05],[120,0.06,'square',0.04]],
-      hurt:  [[90,0.12,'sawtooth',0.06]],
-      pickup:[[620,0.05,'sine',0.05],[880,0.06,'sine',0.04]],
-      level: [[520,0.08,'triangle',0.06],[660,0.08,'triangle',0.06],[880,0.12,'triangle',0.06]],
-      heal:  [[440,0.08,'sine',0.05],[660,0.1,'sine',0.05]],
-      equip: [[300,0.05,'square',0.04],[420,0.06,'square',0.04]],
-      fire:  [[220,0.16,'sawtooth',0.05],[140,0.2,'sawtooth',0.04]],
-      blink: [[700,0.06,'sine',0.05],[500,0.08,'sine',0.04]],
-      alarm: [[440,0.1,'square',0.05],[330,0.1,'square',0.05],[440,0.1,'square',0.05]],
-      stairs:[[300,0.1,'triangle',0.05],[220,0.12,'triangle',0.05]]
+      hit:   [[190,0.045,'square',0.045],[130,0.055,'square',0.035]],
+      crit:  [[260,0.05,'square',0.05],[170,0.05,'square',0.05],[110,0.08,'square',0.04]],
+      hurt:  [[90,0.12,'sawtooth',0.055]],
+      pickup:[[620,0.05,'sine',0.045],[880,0.06,'sine',0.035]],
+      level: [[520,0.08,'triangle',0.055],[660,0.08,'triangle',0.055],[880,0.12,'triangle',0.055]],
+      heal:  [[440,0.08,'sine',0.045],[660,0.1,'sine',0.045]],
+      equip: [[300,0.05,'square',0.035],[420,0.06,'square',0.035]],
+      fire:  [[220,0.16,'sawtooth',0.045],[140,0.2,'sawtooth',0.035]],
+      blink: [[700,0.06,'sine',0.045],[500,0.08,'sine',0.035]],
+      alarm: [[440,0.1,'square',0.045],[330,0.1,'square',0.045],[440,0.1,'square',0.045]],
+      stairs:[[300,0.1,'triangle',0.045],[220,0.12,'triangle',0.045]],
+      tap:   [[420,0.03,'sine',0.03]]
     }[kind];
     if(!seq) return;
     let t = now;
@@ -1198,302 +2122,553 @@ function loadSound(){ try{ return localStorage.getItem(KEY_SND) !== '0'; }catch(
 function saveSound(){ try{ localStorage.setItem(KEY_SND, soundOn?'1':'0'); }catch(e){} }
 
 /* =========================================================
-   렌더
+   11. 렌더
    ========================================================= */
 const $ = id => document.getElementById(id);
 const cv = $('cv');
 const ctx = cv.getContext('2d');
 const stage = $('stage');
-let pal = {};
+const playerVis = {x:0,y:0,fx:0,fy:0,t0:-1e9};
+let lastDt = 16;
 
-function refreshPal(){
-  const cs = getComputedStyle(document.documentElement);
-  const gv = n => cs.getPropertyValue(n).trim();
-  pal = {
-    bg:gv('--bg2'), floor:gv('--m-floor'), floor2:gv('--m-floor2'),
-    wall:gv('--m-wall'), wall2:gv('--m-wall2'), wallHi:gv('--m-wall-hi'),
-    fogSeen:gv('--fog-seen'), fogUnseen:gv('--fog-unseen'),
-    torch:gv('--torch'), vign:gv('--vign'), amber:gv('--amber'), ink:gv('--ink2')
-  };
-}
-
-function drawSprite(key,sx,sy,size,target){
-  const sp = SPR[key];
-  if(!sp) return;
-  const c = target || ctx;
-  const n = sp.px.length, p = size/n;
-  // 그림자
-  c.fillStyle = 'rgba(0,0,0,.34)';
-  for(let y=0;y<n;y++){
-    const row = sp.px[y];
-    for(let x=0;x<row.length;x++){
-      if(row[x]==='.') continue;
-      c.fillRect(sx+x*p+p*0.18, sy+y*p+p*0.22, p+0.5, p+0.5);
+function updateVis(){
+  if(!S) return;
+  if(playerVis.x !== S.p.x || playerVis.y !== S.p.y){
+    if(cheb(playerVis.x,playerVis.y,S.p.x,S.p.y) > 1.2){
+      playerVis.fx = S.p.x; playerVis.fy = S.p.y;
+    } else {
+      playerVis.fx = playerVis.x; playerVis.fy = playerVis.y;
     }
-  }
-  for(let y=0;y<n;y++){
-    const row = sp.px[y];
-    for(let x=0;x<row.length;x++){
-      const ch = row[x];
-      if(ch==='.') continue;
-      c.fillStyle = sp.pal[ch] || '#fff';
-      c.fillRect(sx+x*p-0.15, sy+y*p-0.15, p+0.3, p+0.3);
-    }
+    playerVis.x = S.p.x; playerVis.y = S.p.y; playerVis.t0 = nowMs();
   }
 }
 
-function drawTile(x,y,sx,sy){
-  const t = S.t[I(x,y)];
-  const T = tile;
-  if(t===WALL){
-    ctx.fillStyle = pal.wall;
-    ctx.fillRect(sx,sy,T,T);
-    ctx.fillStyle = pal.wall2;
-    ctx.fillRect(sx, sy+Math.round(T*0.5), T, Math.max(1,Math.round(T*0.06)));
-    const off = (y%2) ? Math.round(T*0.5) : 0;
-    ctx.fillRect(sx+off, sy, Math.max(1,Math.round(T*0.05)), Math.round(T*0.5));
-    const off2 = (off + Math.round(T*0.5)) % T;
-    ctx.fillRect(sx+off2, sy+Math.round(T*0.5), Math.max(1,Math.round(T*0.05)), Math.round(T*0.5));
-    // 횃불빛을 받는 윗면
-    if(S.vis[I(x,y)] && (hash2(x,y)%3===0)){
-      ctx.fillStyle = pal.wallHi; ctx.globalAlpha = 0.22;
-      ctx.fillRect(sx,sy,T,Math.max(1,Math.round(T*0.1)));
-      ctx.globalAlpha = 1;
-    }
-    return;
-  }
-  // 바닥
-  ctx.fillStyle = pal.floor;
-  ctx.fillRect(sx,sy,T,T);
-  if(((x+y)&1)===0){
-    ctx.fillStyle = pal.floor2;
-    ctx.globalAlpha = 0.16;
-    ctx.fillRect(sx,sy,T,T);
-    ctx.globalAlpha = 1;
-  }
-  const h = hash2(x,y);
-  if(h%4===0){
-    ctx.fillStyle = pal.floor2; ctx.globalAlpha = 0.7;
-    const px = sx + (h%100)/100*(T-3), py = sy + ((h>>7)%100)/100*(T-3);
-    ctx.fillRect(px,py,Math.max(2,T*0.12),Math.max(2,T*0.08));
-    ctx.globalAlpha = 1;
-  }
-  if(t===DOOR){
-    const dw=T*0.72, dh=T*0.84, dx=sx+(T-dw)/2, dy=sy+(T-dh)/2;
-    ctx.fillStyle = '#6b4a2a';
-    ctx.fillRect(dx,dy,dw,dh);
-    ctx.fillStyle = '#8d6238';
-    ctx.fillRect(dx+dw*0.12,dy+dh*0.1,dw*0.32,dh*0.8);
-    ctx.fillRect(dx+dw*0.56,dy+dh*0.1,dw*0.32,dh*0.8);
-    ctx.fillStyle = '#e2a93b';
-    ctx.beginPath();
-    ctx.arc(dx+dw*0.42, dy+dh*0.56, Math.max(1.2,T*0.05), 0, Math.PI*2);
-    ctx.fill();
-  } else if(t===STAIRS){
-    for(let i=0;i<4;i++){
-      const w = T*(0.86 - i*0.19);
-      const bx = sx + (T-w)/2, by = sy + T*(0.18 + i*0.19);
-      ctx.fillStyle = i%2 ? pal.wall : pal.wallHi;
-      ctx.fillRect(bx, by, w, Math.max(2, T*0.13));
-      ctx.fillStyle = 'rgba(0,0,0,.35)';
-      ctx.fillRect(bx, by+Math.max(2,T*0.13), w, Math.max(1,T*0.04));
-    }
-    ctx.fillStyle = pal.amber; ctx.globalAlpha = 0.18;
-    ctx.fillRect(sx+T*0.2, sy+T*0.15, T*0.6, T*0.7);
-    ctx.globalAlpha = 1;
-  }
+function drawSprite(name, sx, sy, size, target, frame, variant){
+  const img = spriteCanvas(name||'player', frame||0, variant);
+  if(!img) return;
+  const g = target || ctx;
+  g.imageSmoothingEnabled = false;
+  g.drawImage(img, sx, sy, size, size);
 }
 
-function render(){
-  if(!S || !ctx || !cw || !ch) return;
-  const W=S.w, H=S.h;
-  cols = Math.max(1, Math.floor(cw/tile));
-  rows = Math.max(1, Math.floor(ch/tile));
-  const px=S.p.x, py=S.p.y;
-  camX = Math.round(clamp(px - (cols-1)/2, 0, Math.max(0, W-cols)));
-  camY = Math.round(clamp(py - (rows-1)/2, 0, Math.max(0, H-rows)));
-  offX = Math.round((cw - Math.min(cols,W)*tile)/2);
-  offY = Math.round((ch - Math.min(rows,H)*tile)/2);
+function drawShadow(sx, sy, T, alpha){
+  ctx.fillStyle = 'rgba(0,0,0,'+(alpha||0.34)+')';
+  ctx.beginPath();
+  ctx.ellipse(sx+T*0.5, sy+T*0.86, T*0.31, T*0.13, 0, 0, Math.PI*2);
+  ctx.fill();
+}
 
-  const ox = x => offX + (x-camX)*tile;
-  const oy = y => offY + (y-camY)*tile;
-
+function render(now, dt){
+  now = now || nowMs();
+  if(dt) lastDt = dt;
+  if(!ctx || !cw || !ch) return;
   ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.imageSmoothingEnabled = false;
   ctx.clearRect(0,0,cw,ch);
-  ctx.fillStyle = pal.bg;
-  ctx.fillRect(0,0,cw,ch);
+  if(!S || !TILES){ ctx.fillStyle = '#07060a'; ctx.fillRect(0,0,cw,ch); return; }
 
-  const x0 = Math.max(0, camX), y0 = Math.max(0, camY);
-  const x1 = Math.min(W, camX+cols+1), y1 = Math.min(H, camY+rows+1);
+  updateVis();
+  const T = tile;
+
+  // ---- 카메라 ----
+  const age = now - playerVis.t0;
+  const kk = clamp(age/92, 0, 1);
+  const ease = kk*kk*(3-2*kk);
+  const vpx = playerVis.fx + (playerVis.x - playerVis.fx)*ease;
+  const vpy = playerVis.fy + (playerVis.y - playerVis.fy)*ease;
+  const tx = clamp(vpx + 0.5 - cols/2, 0, Math.max(0, S.w - cols));
+  const ty2 = clamp(vpy + 0.5 - rows/2, 0, Math.max(0, S.h - rows));
+  if(camSnap){ camX = tx; camY = ty2; camSnap = false; }
+  else {
+    const fx2 = 1 - Math.exp(-lastDt/55);
+    camX += (tx - camX)*fx2;
+    camY += (ty2 - camY)*fx2;
+  }
+  camX = clamp(camX, 0, Math.max(0, S.w - cols));
+  camY = clamp(camY, 0, Math.max(0, S.h - rows));
+
+  const ox = x => Math.round((x - camX)*T);
+  const oy = y => Math.round((y - camY)*T);
+  const x0 = Math.floor(camX)-1, x1 = Math.ceil(camX + cw/T)+1;
+  const y0 = Math.floor(camY)-1, y1 = Math.ceil(camY + ch/T)+1;
+
+  let shx = 0, shy = 0;
+  const sAge = now - FX.shakeT;
+  if(sAge < 300){
+    const amp = FX.shakeAmp * Math.max(0, 1 - sAge/300);
+    shx = Math.round((rand2()-0.5)*amp*2);
+    shy = Math.round((rand2()-0.5)*amp*2);
+  }
+
+  ctx.save();
+  ctx.translate(shx, shy);
+  ctx.fillStyle = MPAL.unseen;
+  ctx.fillRect(-24,-24,cw+48,ch+48);
+
+  // ---- 타일 ----
+  const seenAt = (x,y) => (x>=0&&y>=0&&x<S.w&&y<S.h) ? (S.seen[y*S.w+x] || S.vis[y*S.w+x]) : false;
   for(let y=y0;y<y1;y++){
     for(let x=x0;x<x1;x++){
-      drawTile(x,y,ox(x),oy(y));
+      if(x<0||y<0||x>=S.w||y>=S.h) continue;
+      const i = y*S.w+x;
+      const vis = S.vis[i], seen = S.seen[i] || vis;
+      let img, t = S.t[i];
+      if(!seen){
+        img = TILES.unseen[hash2(x,y) % UNSEEN_VARIANTS];
+      } else if(t===WALL){
+        const hv = hash2(x,y) % WALL_VARIANTS;
+        img = (y>0 && S.t[i-S.w]===WALL) ? TILES.wallBody[hv] : TILES.wall[hv];
+      } else if(t===DOOR){
+        img = TILES.door;
+      } else if(t===STAIRS){
+        img = TILES.stairs;
+      } else {
+        img = TILES.floor[hash2(x,y) % FLOOR_VARIANTS];
+      }
+      ctx.drawImage(img, ox(x), oy(y), T, T);
+      if(seen && t!==WALL){
+        // 2칸 격자의 큰 판석 이음매
+        if((x&1)===0){
+          ctx.fillStyle = MPAL.floor.seam; ctx.fillRect(ox(x), oy(y), 1, T);
+          ctx.fillStyle = MPAL.floor.seamHi; ctx.fillRect(ox(x)+1, oy(y), 1, T);
+        }
+        if((y&1)===0){
+          ctx.fillStyle = MPAL.floor.seam; ctx.fillRect(ox(x), oy(y), T, 1);
+          ctx.fillStyle = MPAL.floor.seamHi; ctx.fillRect(ox(x), oy(y)+1, T, 1);
+        }
+        if(y>0 && S.t[i-S.w]===WALL){
+          ctx.drawImage(TILES.shade, ox(x), oy(y), T, Math.max(4, T*0.34));
+        }
+      }
+    }
+  }
+  // 벽 윤곽 (벽 덩어리 경계를 또렷하게)
+  const wallEdge = Math.max(1, Math.round(T*0.075));
+  for(let y=y0;y<y1;y++){
+    for(let x=x0;x<x1;x++){
+      if(x<0||y<0||x>=S.w||y>=S.h) continue;
+      const i = y*S.w+x;
+      if(S.t[i]!==WALL) continue;
+      if(!S.seen[i] && !S.vis[i]) continue;
+      const openL = !(x>0 && S.t[i-1]===WALL);
+      const openR = !(x<S.w-1 && S.t[i+1]===WALL);
+      const openD = !(y<S.h-1 && S.t[i+S.w]===WALL);
+      ctx.fillStyle = 'rgba(8,6,4,.5)';
+      if(openL) ctx.fillRect(ox(x), oy(y), wallEdge, T);
+      if(openR) ctx.fillRect(ox(x)+T-wallEdge, oy(y), wallEdge, T);
+      if(openD) ctx.fillRect(ox(x), oy(y)+T-wallEdge, T, wallEdge);
     }
   }
 
-  // 아이템 · 상자 · 함정 · 몬스터
-  const T = tile;
+  // ---- 횃불 (벽 장식) ----
+  for(const tc of S.torches){
+    if(!seenAt(tc.x,tc.y)) continue;
+    if(tc.x<x0||tc.x>x1||tc.y<y0||tc.y>y1) continue;
+    const fl = 0.86 + 0.14*Math.sin(now/95 + tc.ph*7);
+    const bx = ox(tc.x), by = oy(tc.y);
+    ctx.save();
+    ctx.globalAlpha = (S.vis[tc.y*S.w+tc.x] ? 1 : 0.5);
+    const img = spriteCanvas('torch', 0);
+    ctx.drawImage(img, bx - T*0.06, by - T*0.12, T*1.12, T*1.12);
+    // 일렁이는 불꽃
+    ctx.globalCompositeOperation = 'lighter';
+    for(let f=0; f<3; f++){
+      const fy = by + T*0.16 - f*T*0.05*fl - Math.sin(now/120 + tc.ph*5 + f)*T*0.02;
+      const fw = T*(0.10 - f*0.022);
+      ctx.fillStyle = f===0 ? 'rgba(255,190,90,.6)' : (f===1?'rgba(255,220,140,.55)':'rgba(255,245,200,.5)');
+      ctx.fillRect(bx + T*0.5 - fw/2 + Math.sin(now/160+tc.ph+f)*T*0.02, fy, fw, fw*1.5);
+    }
+    ctx.restore();
+  }
+
+  // ---- 바닥 장식 ----
+  for(const d of (S.decor||[])){
+    const i = I(d.x,d.y);
+    if(!S.seen[i] && !S.vis[i]) continue;
+    if(d.x<x0-1||d.x>x1||d.y<y0-1||d.y>y1) continue;
+    ctx.save();
+    ctx.globalAlpha = 0.9;
+    ctx.drawImage(spriteCanvas(d.k,0), ox(d.x)+T*0.08, oy(d.y)+T*0.10, T*0.84, T*0.84);
+    ctx.restore();
+  }
+
+  // ---- 아이템 · 상자 · 함정 ----
+  const pulse = 0.82 + 0.18*Math.sin(now/360);
   for(const it of S.items){
     const i = I(it.x,it.y);
-    if(!S.seen[i]) continue;
+    if(!S.seen[i] && !S.vis[i]) continue;
+    if(it.x<x0||it.x>x1||it.y<y0||it.y>y1) continue;
     const d = ITEMS[it.id];
-    drawSprite(d.spr, ox(it.x)+T*0.12, oy(it.y)+T*0.12, T*0.76);
+    const bob = Math.sin(now/420 + (it.x*7+it.y*3))*T*0.04;
+    drawShadow(ox(it.x), oy(it.y), T, 0.26);
+    drawSprite(d.spr, ox(it.x)+T*0.1, oy(it.y)+T*0.08+bob, T*0.8, null, 0, d.tier||'');
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalAlpha = 0.16*pulse;
+    ctx.fillStyle = '#ffd28a';
+    ctx.beginPath(); ctx.arc(ox(it.x)+T*0.5, oy(it.y)+T*0.5, T*0.34, 0, Math.PI*2); ctx.fill();
+    ctx.restore();
   }
   for(const p of S.props){
     const i = I(p.x,p.y);
-    if(!S.seen[i]) continue;
+    if(!S.seen[i] && !S.vis[i]) continue;
+    if(p.x<x0||p.x>x1||p.y<y0||p.y>y1) continue;
     if(p.kind==='chest'){
+      drawShadow(ox(p.x), oy(p.y), T, 0.3);
       if(p.opened){
-        ctx.fillStyle = 'rgba(0,0,0,.28)';
-        ctx.fillRect(ox(p.x)+T*0.2, oy(p.y)+T*0.3, T*0.6, T*0.4);
+        ctx.save(); ctx.globalAlpha = 0.5;
+        drawSprite('chest', ox(p.x)+T*0.1, oy(p.y)+T*0.12, T*0.8, null, 1);
+        ctx.restore();
       } else {
-        drawSprite('chest', ox(p.x)+T*0.1, oy(p.y)+T*0.1, T*0.8);
+        drawSprite('chest', ox(p.x)+T*0.1, oy(p.y)+T*0.1, T*0.8, null, 0);
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.globalAlpha = 0.10*pulse;
+        ctx.fillStyle = '#ffd75e';
+        ctx.beginPath(); ctx.arc(ox(p.x)+T*0.5, oy(p.y)+T*0.45, T*0.4, 0, Math.PI*2); ctx.fill();
+        ctx.restore();
       }
     } else if(p.kind==='trap' && p.revealed){
-      ctx.fillStyle = 'rgba(0,0,0,.45)';
-      ctx.fillRect(ox(p.x)+T*0.18, oy(p.y)+T*0.3, T*0.64, T*0.42);
-      drawSprite('trap', ox(p.x)+T*0.1, oy(p.y)+T*0.16, T*0.8);
+      drawShadow(ox(p.x), oy(p.y), T, 0.22);
+      drawSprite('spike', ox(p.x)+T*0.06, oy(p.y)+T*0.1, T*0.88, null, 0);
     }
   }
-  if(S.screen!=='title'){
+
+  // ---- 시야 안개 (기억된 곳) ----
+  ctx.fillStyle = MPAL.fog;
+  ctx.beginPath();
+  for(let y=y0;y<y1;y++){
+    for(let x=x0;x<x1;x++){
+      if(x<0||y<0||x>=S.w||y>=S.h) continue;
+      const i = y*S.w+x;
+      if(S.vis[i] || !S.seen[i]) continue;
+      ctx.rect(ox(x), oy(y), T, T);
+    }
+  }
+  ctx.fill();
+
+  // ---- 조명 (따뜻한 횃불빛) ----
+  const lightMul = (MPAL === MP.light) ? 0.55 : 1;
+  const pcx = ox(vpx+0.5), pcy = oy(vpy+0.5);
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  let g1 = ctx.createRadialGradient(pcx,pcy,T*0.1, pcx,pcy,T*3.9);
+  g1.addColorStop(0, 'rgba('+MPAL.warm+','+(0.26*lightMul)+')');
+  g1.addColorStop(0.40,'rgba('+MPAL.warm+','+(0.12*lightMul)+')');
+  g1.addColorStop(0.75,'rgba('+MPAL.warm+','+(0.035*lightMul)+')');
+  g1.addColorStop(1, 'rgba('+MPAL.warm+',0)');
+  ctx.fillStyle = g1; ctx.fillRect(0,0,cw,ch);
+  for(const tc of S.torches){
+    if(!S.vis[tc.y*S.w+tc.x]) continue;
+    const bx = ox(tc.x)+T*0.5, by = oy(tc.y)+T*0.3;
+    if(bx < -T*3 || bx > cw+T*3 || by < -T*3 || by > ch+T*3) continue;
+    const fl = 0.8 + 0.2*Math.sin(now/110 + tc.ph*9);
+    const r = T*2.5*fl;
+    const g2 = ctx.createRadialGradient(bx,by,T*0.1, bx,by,r);
+    g2.addColorStop(0,'rgba(255,172,80,'+(0.30*lightMul)+')');
+    g2.addColorStop(0.5,'rgba(255,140,50,'+(0.11*lightMul)+')');
+    g2.addColorStop(1,'rgba(255,120,40,0)');
+    ctx.fillStyle = g2;
+    ctx.fillRect(bx-r, by-r, r*2, r*2);
+  }
+  // 계단 아래에서 새어 나오는 빛
+  if(S.stairs && S.vis[I(S.stairs.x,S.stairs.y)]){
+    const sx2 = ox(S.stairs.x)+T*0.5, sy2 = oy(S.stairs.y)+T*0.5;
+    const g3 = ctx.createRadialGradient(sx2,sy2,0, sx2,sy2,T*1.2*(0.9+0.1*Math.sin(now/500)));
+    g3.addColorStop(0,'rgba(255,190,110,'+(0.18*lightMul)+')');
+    g3.addColorStop(1,'rgba(255,160,60,0)');
+    ctx.fillStyle = g3; ctx.fillRect(sx2-T*1.4, sy2-T*1.4, T*2.8, T*2.8);
+  }
+  ctx.restore();
+
+  // ---- 몬스터 ----
+  if(S.screen !== 'title'){
     for(const m of S.monsters){
       if(m.hp<=0) continue;
       const i = I(m.x,m.y);
       if(!S.vis[i]) continue;
-      drawSprite(m.spr, ox(m.x)+T*0.1, oy(m.y)+T*0.1, T*0.8);
-      if(m.boss){
-        ctx.strokeStyle = 'rgba(220,70,45,.65)';
-        ctx.lineWidth = 2;
-        ctx.strokeRect(ox(m.x)+1.5, oy(m.y)+1.5, T-3, T-3);
+      if(m.x<x0-1||m.x>x1||m.y<y0-1||m.y>y1) continue;
+      const anim = (m.spr==='slime'||m.spr==='bat'||m.spr==='mage'||m.spr==='boss')
+        ? Math.floor((now + hash2(m.x,m.y)%400)/260) % 2 : 0;
+      const bob = Math.sin(now/400 + (hash2(m.x,m.y)%100)/15)*T*0.035;
+      const big = m.boss ? 1.16 : 1;
+      const size = T*1.0*big;
+      const dx2 = ox(m.x) + (T-size)/2;
+      const dy2 = oy(m.y) + (T-size) + T*0.04 + bob;
+      drawShadow(ox(m.x), oy(m.y), T*big, 0.32);
+      drawSprite(m.spr, dx2, dy2, size, null, anim);
+      const ft = now - (m.flashT||-1e9);
+      if(ft >= 0 && ft < 130){
+        const fc = flashCanvas(m.spr, anim);
+        if(fc){
+          ctx.save();
+          ctx.globalAlpha = 1 - ft/130;
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.drawImage(fc, dx2, dy2, size, size);
+          ctx.restore();
+        }
       }
       if(m.hp < m.maxhp){
-        const bw = T*0.7, bh = Math.max(2, T*0.08);
-        const bx = ox(m.x)+T*0.15, by = oy(m.y)+T*0.04;
-        ctx.fillStyle = 'rgba(0,0,0,.55)';
-        ctx.fillRect(bx-0.5, by-0.5, bw+1, bh+1);
-        ctx.fillStyle = m.boss ? '#e0533f' : '#d9564a';
-        ctx.fillRect(bx, by, bw*clamp(m.hp/m.maxhp,0,1), bh);
+        const bw = T*0.68, bh = Math.max(2, T*0.075);
+        const bx2 = ox(m.x)+T*0.16, by2 = oy(m.y)+T*0.02;
+        ctx.fillStyle = 'rgba(0,0,0,.62)';
+        ctx.fillRect(bx2-1, by2-1, bw+2, bh+2);
+        ctx.fillStyle = m.boss ? '#ff6a4a' : '#e0533f';
+        ctx.fillRect(bx2, by2, bw*clamp(m.hp/m.maxhp,0,1), bh);
+        ctx.fillStyle = 'rgba(255,255,255,.35)';
+        ctx.fillRect(bx2, by2, bw*clamp(m.hp/m.maxhp,0,1), Math.max(1,bh*0.45));
+      }
+      if(m.awake){
+        ctx.save();
+        ctx.globalAlpha = 0.5 + 0.3*Math.sin(now/220);
+        ctx.fillStyle = m.boss ? '#ff6a4a' : '#ffb13d';
+        ctx.fillRect(ox(m.x)+T*0.5-1, oy(m.y)-T*0.02, 2, 2);
+        ctx.restore();
       }
     }
   }
 
-  // 안개
-  const fogSeen = [], fogUnseen = [];
-  for(let y=y0;y<y1;y++){
-    for(let x=x0;x<x1;x++){
-      const i = I(x,y);
-      if(S.vis[i]) continue;
-      (S.seen[i] ? fogSeen : fogUnseen).push([ox(x),oy(y)]);
+  // ---- 플레이어 ----
+  if(S.screen !== 'title'){
+    const walking = (now - playerVis.t0) < 150;
+    const f = walking ? 1 : 0;
+    const walkBob = walking ? Math.abs(Math.sin((now-playerVis.t0)/150*Math.PI))*T*0.10 : 0;
+    const idleBob = Math.sin(now/620)*T*0.028;
+    const pxs = ox(vpx), pys = oy(vpy);
+    drawShadow(pxs, pys, T, 0.36);
+    // 레벨업 오라
+    const lu = now - FX.levelT;
+    if(lu >= 0 && lu < 900){
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      const r = T*(0.4 + lu/900*1.1);
+      const gr = ctx.createRadialGradient(pxs+T*0.5, pys+T*0.5, 0, pxs+T*0.5, pys+T*0.5, r);
+      gr.addColorStop(0,'rgba(255,220,130,'+(0.5*(1-lu/900))+')');
+      gr.addColorStop(1,'rgba(255,200,80,0)');
+      ctx.fillStyle = gr;
+      ctx.fillRect(pxs+T*0.5-r, pys+T*0.5-r, r*2, r*2);
+      ctx.restore();
     }
-  }
-  if(fogSeen.length){
-    ctx.fillStyle = pal.fogSeen; ctx.beginPath();
-    for(const [a,b] of fogSeen) ctx.rect(a,b,T,T);
-    ctx.fill();
-  }
-  if(fogUnseen.length){
-    ctx.fillStyle = pal.fogUnseen; ctx.beginPath();
-    for(const [a,b] of fogUnseen) ctx.rect(a,b,T,T);
-    ctx.fill();
+    drawSprite('player', pxs - T*0.03, pys - T*0.02 - walkBob - Math.abs(idleBob), T*1.06, null, f);
   }
 
-  // 횃불 빛 · 비네트
-  const cxp = ox(S.p.x)+T/2, cyp = oy(S.p.y)+T/2;
-  const warm = ctx.createRadialGradient(cxp,cyp,0,cxp,cyp,T*4.6);
-  warm.addColorStop(0, pal.torch);
-  warm.addColorStop(1, 'rgba(0,0,0,0)');
-  ctx.fillStyle = warm;
+  // ---- 경로 점 · 탭 표시 ----
+  if(auto.path.length){
+    ctx.save();
+    for(let i=0;i<auto.path.length;i+=1){
+      const st = auto.path[i];
+      const a2 = 0.42 * (1 - i/Math.max(6, auto.path.length));
+      if(a2 <= 0.02) break;
+      ctx.fillStyle = 'rgba(255,205,120,'+a2+')';
+      const s = Math.max(2, T*0.075);
+      ctx.fillRect(ox(st.x)+T*0.5-s/2, oy(st.y)+T*0.5-s/2, s, s);
+    }
+    const last = auto.path[auto.path.length-1];
+    if(last){
+      ctx.strokeStyle = 'rgba(255,205,120,.5)';
+      ctx.lineWidth = Math.max(1.5, T*0.05);
+      ctx.beginPath();
+      ctx.arc(ox(last.x)+T*0.5, oy(last.y)+T*0.5, T*0.30, 0, Math.PI*2);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+  for(const r of FX.ripples){
+    const a2 = (now - r.t0)/420;
+    if(a2 > 1) continue;
+    ctx.strokeStyle = 'rgba(255,220,150,'+(0.55*(1-a2))+')';
+    ctx.lineWidth = Math.max(1.5, T*0.05*(1-a2));
+    ctx.beginPath();
+    ctx.arc(ox(r.x)+T*0.5, oy(r.y)+T*0.5, T*(0.2 + a2*0.55), 0, Math.PI*2);
+    ctx.stroke();
+  }
+
+  // ---- 베기 · 파티클 ----
+  for(const s of FX.slashes){
+    const k2 = (now - s.t0)/s.dur;
+    if(k2 > 1) continue;
+    const cx2 = ox(s.x)+T*0.5, cy2 = oy(s.y)+T*0.5;
+    const ang = Math.atan2(s.dy||0.001, s.dx||0.001);
+    ctx.save();
+    ctx.translate(cx2, cy2);
+    ctx.rotate(ang);
+    ctx.globalCompositeOperation = 'lighter';
+    const r = T*(0.40 + 0.38*k2);
+    ctx.strokeStyle = s.crit ? 'rgba(255,225,150,'+(1-k2)+')' : 'rgba(255,248,232,'+(0.92*(1-k2))+')';
+    ctx.lineWidth = Math.max(2, T*0.15*(1-k2*0.55));
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.arc(0, 0, r, -1.0, 1.0);
+    ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,255,255,'+(0.5*(1-k2))+')';
+    ctx.lineWidth = Math.max(1, T*0.05);
+    ctx.beginPath();
+    ctx.arc(0, 0, r*0.82, -0.8, 0.8);
+    ctx.stroke();
+    ctx.restore();
+  }
+  for(const p of FX.parts){
+    const k2 = (now - p.t0)/p.dur;
+    if(k2 > 1) continue;
+    const px2 = ox(p.x) + p.vx*T*k2*1.4;
+    const py2 = oy(p.y) + (p.vy + 0.9*k2)*T*k2;
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalAlpha = (1-k2);
+    ctx.fillStyle = p.color;
+    const sz = Math.max(1, p.size*T*0.05);
+    ctx.fillRect(px2, py2, sz, sz);
+    ctx.restore();
+  }
+
+  // ---- 떠오르는 숫자 ----
+  for(const fl of FX.floaters){
+    const k2 = (now - fl.t0)/fl.dur;
+    if(k2 > 1) continue;
+    const px2 = ox(fl.x)+T*0.5 + fl.vx*T*k2*3;
+    const py2 = oy(fl.y) + T*0.30 - k2*T*0.95;
+    const a2 = k2 < 0.12 ? k2/0.12 : (1 - Math.pow(k2, 2.4));
+    ctx.save();
+    ctx.globalAlpha = clamp(a2,0,1);
+    ctx.font = '700 ' + Math.round(T*(fl.big?0.50:0.40)) + 'px Galmuri11, "Pretendard", monospace';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.lineWidth = Math.max(2, T*0.09);
+    ctx.strokeStyle = 'rgba(10,6,2,.82)';
+    ctx.strokeText(fl.text, px2, py2);
+    ctx.fillStyle = fl.color;
+    ctx.fillText(fl.text, px2, py2);
+    ctx.restore();
+  }
+
+  ctx.restore(); // shake
+
+  // ---- 손전등 감쇠 · 비네트 ----
+  ctx.save();
+  const fade = ctx.createRadialGradient(pcx, pcy, T*1.6, pcx, pcy, T*FOV_R*1.02);
+  fade.addColorStop(0,'rgba(0,0,0,0)');
+  fade.addColorStop(1, (MPAL === MP.light) ? 'rgba(34,26,16,.26)' : 'rgba(3,3,8,.40)');
+  ctx.fillStyle = fade;
   ctx.fillRect(0,0,cw,ch);
-
-  if(S.screen!=='title'){
-    // 플레이어 발치의 따뜻한 빛
-    const pl = ctx.createRadialGradient(cxp,cyp+T*0.1,0,cxp,cyp+T*0.1,T*0.95);
-    pl.addColorStop(0,'rgba(255,198,96,.26)');
-    pl.addColorStop(1,'rgba(255,198,96,0)');
-    ctx.fillStyle = pl;
-    ctx.fillRect(cxp-T, cyp-T, T*2, T*2);
-    drawSprite('player', ox(S.p.x)+T*0.08, oy(S.p.y)+T*0.08, T*0.84);
-  }
-
-  const vg = ctx.createRadialGradient(cxp,cyp,T*2.0,cxp,cyp,Math.max(cw,ch)*0.72);
+  const vg = ctx.createRadialGradient(cw/2, ch/2, Math.min(cw,ch)*0.30, cw/2, ch/2, Math.max(cw,ch)*0.78);
   vg.addColorStop(0,'rgba(0,0,0,0)');
-  vg.addColorStop(1, pal.vign);
+  vg.addColorStop(1, MPAL.vig);
   ctx.fillStyle = vg;
   ctx.fillRect(0,0,cw,ch);
+  ctx.restore();
 }
 
+let _rs = 12345;
+function rand2(){ _rs = (Math.imul(_rs, 1664525) + 1013904223) >>> 0; return _rs / 4294967296; }
+
 function layout(){
+  if(!stage) return;
   const r = stage.getBoundingClientRect();
-  cw = Math.max(1, Math.floor(r.width));
-  ch = Math.max(1, Math.floor(r.height));
+  cw = Math.max(1, Math.round(r.width));
+  ch = Math.max(1, Math.round(r.height));
   dpr = Math.min(2, window.devicePixelRatio || 1);
   cv.width = Math.round(cw*dpr);
   cv.height = Math.round(ch*dpr);
-  cv.style.width = cw+'px';
-  cv.style.height = ch+'px';
-  const tc = cw >= 700 ? 22 : 14;
-  const tr = ch >= 620 ? 15 : 12;
-  tile = clamp(Math.floor(Math.min(cw/tc, ch/tr)), 13, 46);
-  render();
+  cv.style.width = cw + 'px';
+  cv.style.height = ch + 'px';
+  // 한 화면에 가로 10칸 안팎이 꽉 차게
+  let t = Math.round(cw/10);
+  t = Math.min(t, Math.round(ch/14));
+  tile = clamp(t, 18, 54);
+  cols = Math.max(1, Math.ceil(cw/tile));
+  rows = Math.max(1, Math.ceil(ch/tile));
+  offX = 0; offY = 0;
+  camSnap = true;
+  if(S){ render(nowMs(), 16); }
 }
 
 /* =========================================================
-   UI
+   12. UI
    ========================================================= */
 function log(text, cls){
+  if(!S) return;
   S.log.push({t:text, c:cls||'dim'});
   if(S.log.length > 80) S.log.shift();
   renderLog();
 }
+function esc(s){ return String(s).replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])); }
 function renderLog(){
+  if(!S) return;
   const el = $('log');
-  const items = S.log.slice(-3);
-  el.innerHTML = items.map(o=>`<div class="lg ${o.c||''}">${esc(o.t)}</div>`).join('');
+  if(el) el.innerHTML = S.log.slice(-2).map(o=>`<div class="lg ${o.c||''}">${esc(o.t)}</div>`).join('');
   const sl = $('sideLog');
   if(sl){
-    const keep = sl.scrollTop + sl.clientHeight >= sl.scrollHeight - 12;
+    const keep = sl.scrollTop + sl.clientHeight >= sl.scrollHeight - 14;
     sl.innerHTML = S.log.slice(-40).map(o=>`<div class="lg ${o.c||''}">${esc(o.t)}</div>`).join('');
     if(keep) sl.scrollTop = sl.scrollHeight;
   }
 }
-function esc(s){ return String(s).replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])); }
+
+let toastTimer = null;
+function toast(text){
+  const el = $('toast');
+  if(!el) return;
+  el.textContent = text;
+  el.classList.add('on');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>el.classList.remove('on'), 1500);
+}
+
+let coachTimer = null;
+function showCoach(){
+  let seen = false;
+  try{ seen = localStorage.getItem(KEY_TIP) === '1'; }catch(e){}
+  if(seen) return;
+  const el = $('coach');
+  if(!el) return;
+  el.classList.add('on');
+  clearTimeout(coachTimer);
+  coachTimer = setTimeout(()=>{
+    el.classList.remove('on');
+    try{ localStorage.setItem(KEY_TIP,'1'); }catch(e){}
+  }, 6000);
+}
+function dismissCoach(){
+  const el = $('coach');
+  if(el && el.classList.contains('on')){
+    el.classList.remove('on');
+    try{ localStorage.setItem(KEY_TIP,'1'); }catch(e){}
+  }
+}
 
 function updateHUD(){
   if(!S) return;
   const p = S.p;
-  $('hudFloor').textContent = 'B'+S.floor+'F';
+  const elFloor = $('hudFloor'); if(elFloor) elFloor.textContent = 'B'+S.floor+'F';
   const hpPct = clamp(p.hp / Math.max(1,p.maxhp), 0, 1);
-  $('hpFill').style.width = (hpPct*100).toFixed(1)+'%';
-  $('hpTxt').textContent = `${Math.max(0,p.hp)} / ${p.maxhp}`;
+  const hpFill = $('hpFill'); if(hpFill) hpFill.style.width = (hpPct*100).toFixed(1)+'%';
+  const hpTxt = $('hpTxt'); if(hpTxt) hpTxt.textContent = `${Math.max(0,p.hp)} / ${p.maxhp}`;
   const need = expNeed(p.lvl);
-  $('expFill').style.width = (clamp(p.exp/need,0,1)*100).toFixed(1)+'%';
-  $('expTxt').textContent = `Lv ${p.lvl} · ${p.exp}/${need}`;
-  $('hudAtk').textContent = atkPower();
-  $('hudDef').textContent = defPower();
-  $('hudGold').textContent = p.gold;
-  $('hudKills').textContent = p.kills;
-  $('hudTurn').textContent = '턴 '+S.turn;
+  const expFill = $('expFill'); if(expFill) expFill.style.width = (clamp(p.exp/need,0,1)*100).toFixed(1)+'%';
+  const expTxt = $('expTxt'); if(expTxt) expTxt.textContent = 'Lv '+p.lvl;
+  const set = (id,v)=>{ const e=$(id); if(e) e.textContent = v; };
+  set('hudAtk', atkPower());
+  set('hudDef', defPower());
+  set('hudGold', p.gold);
+  set('hudKills', p.kills);
+  set('hudTurn', '턴 '+S.turn);
 
   const potions = invCount('potion');
-  $('potionBadge').textContent = potions;
-  $('btnPotion').disabled = potions<=0 || p.hp>=p.maxhp;
+  set('potionBadge', potions);
+  const bp = $('btnPotion');
+  if(bp) bp.disabled = potions<=0 || p.hp>=p.maxhp;
 
   const onStairs = S.stairs && S.t[I(p.x,p.y)]===STAIRS && S.screen==='play';
   const mid = $('btnMid');
-  if(onStairs){ mid.textContent='▼\n계단'; mid.classList.add('on'); mid.innerHTML='▼<br>B'+(S.floor+1)+'F'; }
-  else { mid.innerHTML='대기'; mid.classList.remove('on'); }
-  $('stageHint').classList.toggle('on', !!onStairs);
-
+  if(mid){
+    if(onStairs){ mid.innerHTML = '▼<br>B'+(S.floor+1)+'F'; mid.classList.add('on'); }
+    else { mid.innerHTML = '대기'; mid.classList.remove('on'); }
+  }
+  const sh = $('stageHint');
+  if(sh) sh.classList.toggle('on', !!onStairs);
   renderInv();
 }
 
-function itemIcon(id){
-  const k = ITEMS[id].kind;
-  if(k==='weapon') return '🗡';
-  if(k==='armor') return '🛡';
-  if(id==='potion') return '🧪';
-  return '📜';
-}
 function itemStat(id){
   const d = ITEMS[id];
   if(d.kind==='weapon') return '공+'+d.atk;
@@ -1503,7 +2678,8 @@ function itemStat(id){
   return '이동';
 }
 function itemSprite(id){
-  return `<canvas class="ic" data-spr="${ITEMS[id].spr}" width="18" height="18"></canvas>`;
+  const d = ITEMS[id];
+  return `<canvas class="ic" data-spr="${d.spr}" data-tier="${d.tier||''}" width="20" height="20"></canvas>`;
 }
 function invHTML(){
   const p = S.p;
@@ -1527,13 +2703,14 @@ function invHTML(){
 function paintIcons(root){
   if(!root) return;
   root.querySelectorAll('canvas[data-spr]').forEach(c=>{
-    const size = 18, d = Math.min(2, window.devicePixelRatio||1);
+    const size = 20, d = Math.min(2, window.devicePixelRatio||1);
     c.width = size*d; c.height = size*d;
     c.style.width = size+'px'; c.style.height = size+'px';
     const g = c.getContext('2d');
     g.setTransform(d,0,0,d,0,0);
+    g.imageSmoothingEnabled = false;
     g.clearRect(0,0,size,size);
-    drawSprite(c.dataset.spr, 0, 0, size, g);
+    drawSprite(c.dataset.spr, 0, 0, size, g, 0, c.dataset.tier||'');
   });
 }
 function renderInv(){
@@ -1543,18 +2720,18 @@ function renderInv(){
   const side = $('sideInv'); if(side){ side.innerHTML = h; paintIcons(side); }
 }
 
-function hitFlash(){
-  stage.classList.remove('hit');
-  void stage.offsetWidth;
-  stage.classList.add('hit');
-  setTimeout(()=>stage.classList.remove('hit'), 300);
-}
-
 function showOverlay(id){
-  document.querySelectorAll('.overlay').forEach(o=>o.classList.remove('on'));
+  ['ovTitle','ovDead','ovWin'].forEach(o=>{ if(o!==id){ const el=$(o); if(el) el.classList.remove('on'); } });
   const el = $(id); if(el) el.classList.add('on');
 }
-function hideOverlays(){ document.querySelectorAll('.overlay').forEach(o=>o.classList.remove('on')); }
+function showSheet(id){ const el = $(id); if(el) el.classList.add('on'); }
+function closeSheets(){
+  ['sheetBag','sheetHelp'].forEach(o=>{ const el=$(o); if(el) el.classList.remove('on'); });
+}
+function hideOverlays(){
+  closeSheets();
+  ['ovTitle','ovDead','ovWin'].forEach(o=>{ const el=$(o); if(el) el.classList.remove('on'); });
+}
 
 function recLine(){
   const r = loadRecords();
@@ -1562,32 +2739,74 @@ function recLine(){
   return `최고 도달 B${r.bestFloor}F · 최고 Lv ${r.bestLvl||1} · 클리어 ${r.wins||0}회 · 최다 처치 ${r.bestKills||0}`;
 }
 
-let pendingNew = 0;
+function drawTitleArt(){
+  const c = $('titleArt');
+  if(!c || !TILES) return;
+  const g = c.getContext('2d');
+  g.setTransform(1,0,0,1,0,0);
+  g.imageSmoothingEnabled = false;
+  const W = c.width, H = c.height;
+  g.clearRect(0,0,W,H);
+  const T = 38;
+  const gy = H - T - 6;
+  for(let x=0;x*T<W;x++){
+    g.drawImage(TILES.floor[(x*3)%FLOOR_VARIANTS], x*T, gy, T, T);
+    g.drawImage(TILES.wall[(x*5)%WALL_VARIANTS], x*T, gy-T, T, T);
+  }
+  // 횃불
+  g.drawImage(spriteCanvas('torch',0), 12, gy-T*0.95, T, T);
+  const glow = g.createRadialGradient(12+T*0.5, gy-T*0.55, 0, 12+T*0.5, gy-T*0.55, T*2.2);
+  glow.addColorStop(0,'rgba(255,170,70,.5)');
+  glow.addColorStop(1,'rgba(255,140,40,0)');
+  g.globalCompositeOperation = 'lighter';
+  g.fillStyle = glow; g.fillRect(0,0,W,H);
+  g.globalCompositeOperation = 'source-over';
+  // 등장인물
+  const draw = (name, cx, yy, size, frame) => {
+    const img = spriteCanvas(name, frame||0);
+    if(img) g.drawImage(img, cx - size/2, yy - size, size, size);
+  };
+  draw('slime', W*0.20, gy+T*0.94, T*0.9, 0);
+  draw('player', W*0.5, gy+T*0.98, T*1.05, 0);
+  draw('bat', W*0.73, gy+T*0.55, T*0.85, 1);
+  draw('skeleton', W*0.87, gy+T*0.98, T*0.9, 0);
+  // 어둠
+  const vg = g.createLinearGradient(0,0,0,H);
+  vg.addColorStop(0,'rgba(8,6,10,.85)');
+  vg.addColorStop(0.45,'rgba(8,6,10,.15)');
+  vg.addColorStop(1,'rgba(8,6,10,.6)');
+  g.fillStyle = vg; g.fillRect(0,0,W,H);
+}
+
 function showTitle(){
   if(S) S.screen='title';
+  stopAuto();
   document.getElementById('app').classList.add('title-mode');
   const d = loadSave();
   const hasRun = d && d.screen==='play';
-  $('titleRec').innerHTML = recLine();
+  const tr = $('titleRec'); if(tr) tr.innerHTML = recLine();
   const cont = $('btnContinue');
-  if(hasRun){
-    cont.style.display='block';
-    cont.textContent = `이어서 계속 — B${d.floor}F · Lv ${d.p.lvl}`;
-  } else cont.style.display='none';
-  $('btnNew').textContent = '새 게임';
+  if(cont){
+    if(hasRun){
+      cont.style.display='block';
+      cont.textContent = `이어서 계속 — B${d.floor}F · Lv ${d.p.lvl}`;
+    } else cont.style.display='none';
+  }
+  const bn = $('btnNew'); if(bn) bn.textContent = '새 게임';
   pendingNew = 0;
   showOverlay('ovTitle');
-  if(S) render();
+  drawTitleArt();
+  if(S) render(nowMs(), 16);
 }
 
 function showDeath(){
-  $('deadSub').textContent = `B${S.floor}F · Lv ${S.p.lvl} · 처치 ${S.p.kills}`;
-  $('deadRec').innerHTML = `골드 ${S.p.gold} · ${recLine()}`;
+  const ds = $('deadSub'); if(ds) ds.textContent = `B${S.floor}F · Lv ${S.p.lvl} · 처치 ${S.p.kills}`;
+  const dr = $('deadRec'); if(dr) dr.innerHTML = `골드 ${S.p.gold} · ${recLine()}`;
   showOverlay('ovDead');
 }
 function showWin(){
-  $('winSub').textContent = `B${S.floor}F · Lv ${S.p.lvl} · 처치 ${S.p.kills}`;
-  $('winRec').innerHTML = `골드 ${S.p.gold} · ${recLine()}`;
+  const ws = $('winSub'); if(ws) ws.textContent = `B${S.floor}F · Lv ${S.p.lvl} · 처치 ${S.p.kills}`;
+  const wr = $('winRec'); if(wr) wr.innerHTML = `골드 ${S.p.gold} · ${recLine()}`;
   showOverlay('ovWin');
 }
 
@@ -1600,8 +2819,11 @@ function startRun(seed){
   enterFloor();
   const r = loadRecords(); r.runs = (r.runs||0)+1; saveRecords(r);
   hideOverlays();
+  playerVis.x = S.p.x; playerVis.y = S.p.y; playerVis.fx = S.p.x; playerVis.fy = S.p.y; playerVis.t0 = nowMs();
+  camSnap = true;
   log('던전에 발을 들였다. B1F — 계단을 찾아 내려가라', 'info');
-  updateHUD(); render(); save();
+  updateHUD(); renderLog(); save();
+  showCoach();
 }
 
 function resumeRun(){
@@ -1612,42 +2834,94 @@ function resumeRun(){
   computeFOV();
   document.getElementById('app').classList.remove('title-mode');
   hideOverlays();
-  updateHUD(); renderLog(); render(); save();
+  playerVis.x = S.p.x; playerVis.y = S.p.y; playerVis.fx = S.p.x; playerVis.fy = S.p.y; playerVis.t0 = nowMs();
+  camSnap = true;
+  updateHUD(); renderLog(); save();
 }
 
 /* =========================================================
-   입력
+   13. 입력
    ========================================================= */
 function tileFromPoint(clientX, clientY){
   const r = cv.getBoundingClientRect();
   const lx = clientX - r.left, ly = clientY - r.top;
-  const x = Math.floor((lx - offX)/tile) + camX;
-  const y = Math.floor((ly - offY)/tile) + camY;
-  return {x,y};
+  return { x: Math.floor(lx/tile + camX), y: Math.floor(ly/tile + camY) };
 }
 
-let touch = null;
+function handleTap(cx, cy){
+  if(!S || S.screen!=='play') return;
+  const p = tileFromPoint(cx, cy);
+  if(!inb(p.x,p.y)) return;
+  dismissCoach();
+  const i = I(p.x,p.y);
+  if(!S.vis[i] && !S.seen[i]){ toast('아직 보지 못한 곳이다'); return; }
+  addRipple(p.x, p.y);
+
+  const m = monsterAt(p.x,p.y);
+  if(m && S.vis[i]){
+    const d = cheb(m.x,m.y,S.p.x,S.p.y);
+    if(d <= 1){
+      stopAuto();
+      attackMonster(m);
+      endTurn();
+      save();
+      return;
+    }
+    const path = pathToAdjacent(m);
+    if(path === null){ toast('다가갈 길이 없다'); return; }
+    if(path.length === 0){ toast('이미 붙어 있다'); return; }
+    startAuto(path, 'chase', m);
+    sfx('tap');
+    return;
+  }
+
+  if(!walkable(p.x,p.y)){
+    let best = null, bd = 1e9;
+    for(const [dx,dy] of DIRS){
+      const nx = p.x+dx, ny = p.y+dy;
+      if(!walkable(nx,ny)) continue;
+      if(!S.seen[I(nx,ny)] && !S.vis[I(nx,ny)]) continue;
+      const dd = Math.abs(nx-S.p.x) + Math.abs(ny-S.p.y);
+      if(dd < bd){ bd = dd; best = {x:nx,y:ny}; }
+    }
+    if(best){
+      const path = pathTo(best.x, best.y);
+      if(path && path.length){ startAuto(path, 'walk'); sfx('tap'); }
+      else toast('갈 수 없는 곳이다');
+    }
+    return;
+  }
+  if(p.x === S.p.x && p.y === S.p.y) return;
+  const path = pathTo(p.x, p.y);
+  if(path && path.length){ startAuto(path, 'walk'); sfx('tap'); }
+  else toast('갈 수 없는 곳이다');
+}
+
+let ptr = null;
 stage.addEventListener('pointerdown', e=>{
   if(!S || S.screen!=='play') return;
-  touch = {x:e.clientX, y:e.clientY, t:Date.now()};
+  ptr = {x:e.clientX, y:e.clientY, moved:false};
 }, {passive:true});
-
+stage.addEventListener('pointermove', e=>{
+  if(!ptr) return;
+  if(Math.hypot(e.clientX-ptr.x, e.clientY-ptr.y) > 12) ptr.moved = true;
+}, {passive:true});
 stage.addEventListener('pointerup', e=>{
-  if(!touch || !S || S.screen!=='play'){ touch=null; return; }
-  const dx = e.clientX - touch.x, dy = e.clientY - touch.y;
-  const ad = Math.hypot(dx,dy);
-  touch = null;
-  if(ad > 26){
+  if(!ptr || !S || S.screen!=='play'){ ptr = null; return; }
+  const dx = e.clientX - ptr.x, dy = e.clientY - ptr.y;
+  const dist = Math.hypot(dx,dy);
+  const moved = ptr.moved;
+  ptr = null;
+  if(dist > 26){
+    stopAuto();
     if(Math.abs(dx) > Math.abs(dy)) act(dx>0?1:-1, 0);
     else act(0, dy>0?1:-1);
     return;
   }
-  const t = tileFromPoint(e.clientX, e.clientY);
-  const ddx = t.x - S.p.x, ddy = t.y - S.p.y;
-  if(ddx===0 && ddy===0){ act(0,0); return; }
-  if(Math.abs(ddx)+Math.abs(ddy)===1){ act(ddx,ddy); }
-});
-stage.addEventListener('pointercancel', ()=>{ touch=null; });
+  if(moved) return;
+  handleTap(e.clientX, e.clientY);
+}, {passive:true});
+stage.addEventListener('pointercancel', ()=>{ ptr = null; });
 
 document.querySelectorAll('.dpad [data-dir]').forEach(btn=>{
   btn.addEventListener('click', ()=>{
@@ -1662,19 +2936,18 @@ $('btnMid').addEventListener('click', ()=>{
 });
 $('btnBag').addEventListener('click', ()=>{
   if(!S || S.screen!=='play') return;
-  renderInv(); showOverlay('sheetBag');
+  renderInv(); showSheet('sheetBag');
 });
 $('btnPotion').addEventListener('click', quickPotion);
-document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click', hideOverlays));
+document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click', closeSheets));
 $('sheetBag').addEventListener('click', e=>{
-  if(e.target === $('sheetBag')) hideOverlays();
+  if(e.target === $('sheetBag')) closeSheets();
   const row = e.target.closest('[data-item]');
   if(row){ const id = row.dataset.item; useItem(id); }
 });
-$('sheetHelp').addEventListener('click', e=>{ if(e.target === $('sheetHelp')) hideOverlays(); });
-
-$('btnHelp').addEventListener('click', ()=>{ if(S && S.screen==='play') showOverlay('sheetHelp'); });
-$('btnHelp2').addEventListener('click', ()=>showOverlay('sheetHelp'));
+$('sheetHelp').addEventListener('click', e=>{ if(e.target === $('sheetHelp')) closeSheets(); });
+$('btnHelp').addEventListener('click', ()=>{ if(S && S.screen==='play') showSheet('sheetHelp'); });
+$('btnHelp2').addEventListener('click', ()=>showSheet('sheetHelp'));
 
 $('btnNew').addEventListener('click', ()=>{
   const d = loadSave();
@@ -1689,9 +2962,9 @@ $('btnNew').addEventListener('click', ()=>{
 });
 $('btnContinue').addEventListener('click', resumeRun);
 $('btnRetry').addEventListener('click', ()=>startRun((Date.now()/1000|0)>>>0));
-$('btnToTitle').addEventListener('click', ()=>{ if(S){S.screen='title';} showTitle(); });
+$('btnToTitle').addEventListener('click', ()=>{ if(S){ S.screen='title'; } showTitle(); });
 $('btnDeeper').addEventListener('click', continueDeeper);
-$('btnFinish').addEventListener('click', ()=>{ S.screen='title'; showTitle(); });
+$('btnFinish').addEventListener('click', ()=>{ if(S) S.screen='title'; showTitle(); });
 
 $('btnSound').addEventListener('click', ()=>{
   soundOn = !soundOn; saveSound();
@@ -1703,10 +2976,10 @@ document.addEventListener('keydown', e=>{
   if(!S) return;
   const k = e.key;
   const kl = k.toLowerCase();
-  if(k==='Escape'){ hideOverlays(); return; }
+  if(k==='Escape'){ closeSheets(); return; }
   if(S.screen!=='play'){
     if(k==='Enter'){
-      if(S.screen==='title'){ const d=loadSave(); if(d&&d.screen==='play') resumeRun(); }
+      if(S.screen==='title'){ const d=loadSave(); if(d&&d.screen==='play') resumeRun(); else startRun((Date.now()/1000|0)>>>0); }
       else if(S.screen==='dead') startRun((Date.now()/1000|0)>>>0);
       else if(S.screen==='win') continueDeeper();
     }
@@ -1719,36 +2992,63 @@ document.addEventListener('keydown', e=>{
   else if(k==='ArrowRight'||kl==='d') act(1,0);
   else if(k===' '||k==='.') act(0,0);
   else if(k==='>') descend();
-  else if(kl==='i'){ renderInv(); showOverlay('sheetBag'); }
+  else if(kl==='i'){ renderInv(); showSheet('sheetBag'); }
   else if(kl==='q') quickPotion();
   else used = false;
   if(used) e.preventDefault();
 });
 
 /* =========================================================
-   부팅
+   14. 루프 · 부팅
    ========================================================= */
+let pendingNew = 0;
+let _lastT = 0;
+
+function frame(t){
+  const dt = _lastT ? clamp(t-_lastT, 1, 80) : 16;
+  _lastT = t;
+  try{
+    if(S && S.screen==='play' && (auto.path.length || auto.mode==='chase')){
+      auto.t += dt;
+      let steps = 0;
+      while(auto.t >= STEP_MS && steps < 2 && S.screen==='play' && (auto.path.length || auto.mode==='chase')){
+        auto.t -= STEP_MS;
+        autoStep();
+        steps++;
+        if(!auto.path.length && auto.mode!=='chase') break;
+      }
+    }
+    render(t, dt);
+  }catch(err){
+    /* 렌더 오류가 게임 진행을 막지 않게 */
+    if(window.console && console.error) console.error(err);
+  }
+  requestAnimationFrame(frame);
+}
+
 let resizeTimer = null;
 function onResize(){
   layout();
   clearTimeout(resizeTimer);
-  resizeTimer = setTimeout(()=>{ refreshPal(); layout(); }, 120);
+  resizeTimer = setTimeout(()=>{ layout(); }, 120);
 }
-window.addEventListener('resize', ()=>{ onResize(); });
-window.addEventListener('orientationchange', ()=>setTimeout(onResize, 250));
-if(window.ResizeObserver){
-  const ro = new ResizeObserver(()=>{ layout(); });
-  ro.observe(stage);
-}
+window.addEventListener('resize', onResize);
+window.addEventListener('orientationchange', ()=>setTimeout(onResize, 260));
+if(window.ResizeObserver){ const ro = new ResizeObserver(()=>layout()); ro.observe(stage); }
+
 const mq = window.matchMedia('(prefers-color-scheme: dark)');
-const onTheme = ()=>{ refreshPal(); render(); };
+function onTheme(){
+  buildAtlas();
+  drawTitleArt();
+  render(nowMs(), 16);
+}
 if(mq.addEventListener) mq.addEventListener('change', onTheme);
 else if(mq.addListener) mq.addListener(onTheme);
 
 function boot(){
+  buildAtlas();
   soundOn = loadSound();
-  $('btnSound').textContent = soundOn ? '🔊' : '🔇';
-  refreshPal();
+  const bs = $('btnSound'); if(bs) bs.textContent = soundOn ? '🔊' : '🔇';
   const d = loadSave();
   if(d && d.screen==='play'){
     S = hydrate(d);
@@ -1761,24 +3061,28 @@ function boot(){
     computeFOV();
     S.log = [];
   }
+  playerVis.x = S.p.x; playerVis.y = S.p.y; playerVis.fx = S.p.x; playerVis.fy = S.p.y;
   layout();
   updateHUD();
   renderLog();
-  render();
   showTitle();
+  requestAnimationFrame(frame);
 }
 
 /* 테스트 훅 */
 window.__G = {
-  get S(){ return S; },
-  set S(v){ S = v; },
+  get S(){ return S; }, set S(v){ S = v; },
   newState, startRun, resumeRun, hydrate, save, loadSave,
   generateFloor, enterFloor, descend, continueDeeper, act, moveTo, endTurn,
   computeFOV, hasLOS, bfsDist, walkableAt, opaqueAt, monsterAt, randomStep,
   useItem, equip, addItem, quickPotion, gainExp, killMonster, attackMonster,
   rollItem, expNeed, ITEMS, MONS, getAtk:atkPower, getDef:defPower,
   MAP_W, MAP_H, cheb, render, layout, updateHUD, loadRecords, updateRecords, drawSprite, SPR,
-  WALL, FLOOR, DOOR, STAIRS
+  WALL, FLOOR, DOOR, STAIRS,
+  pathTo, pathToAdjacent, handleTap, startAuto, stopAuto, autoStep, tileFromPoint,
+  get auto(){ return auto; }, get FX(){ return FX; }, get tile(){ return tile; },
+  get camX(){ return camX; }, get camY(){ return camY; }, get cols(){ return cols; }, get rows(){ return rows; },
+  addFloater, addSlash, spriteCanvas, TILES:()=>TILES
 };
 
 boot();
